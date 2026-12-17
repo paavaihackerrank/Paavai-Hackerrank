@@ -21,6 +21,7 @@ import {
   toDrivePreviewUrl,
   validateDriveOrHttpsUrl,
 } from '../lib/driveUtils';
+import { SkeletonLoader } from './SkeletonLoader';
 
 export type DriveDocumentKind = 'docs' | 'sheets' | 'slides' | 'pdf' | 'external';
 export type DriveViewerAspect = 'auto' | '16:9' | '4:3' | 'document';
@@ -349,28 +350,31 @@ export const DriveDocumentViewer: React.FC<DriveDocumentViewerProps> = ({
         ) : (
           <>
             {!iframeLoaded && (
-              <div className="absolute inset-0 z-20 flex flex-col items-center justify-center px-6 text-center bg-slate-50/95 dark:bg-[#0B0F14]/95 text-slate-600 dark:text-slate-300 font-mono text-xs gap-3">
-                <div className="w-6 h-6 border-2 border-[#00EA64] border-t-transparent rounded-full animate-spin" />
-                <span>Loading {kindMeta.label.toLowerCase()}...</span>
-                {slowLoadHint && externalUrl && (
-                  <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
-                    <button
-                      type="button"
-                      onClick={handleReload}
-                      className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-[11px] hover:border-[#00EA64]"
-                    >
-                      Retry Embed
-                    </button>
-                    <a
-                      href={externalUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="px-3 py-1.5 rounded-lg bg-[#00EA64] text-[#0B0F14] text-[11px] font-bold"
-                    >
-                      Open in Drive
-                    </a>
-                  </div>
-                )}
+              <div className="absolute inset-0 z-20">
+                <SkeletonLoader
+                  variant="embed"
+                  label={`Loading ${kindMeta.label.toLowerCase()}...`}
+                >
+                  {slowLoadHint && externalUrl && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={handleReload}
+                        className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-[11px] font-mono text-slate-700 dark:text-slate-200 hover:border-[#00EA64]"
+                      >
+                        Retry Embed
+                      </button>
+                      <a
+                        href={externalUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-3 py-1.5 rounded-lg bg-[#00EA64] text-[#0B0F14] text-[11px] font-mono font-bold"
+                      >
+                        Open in Drive
+                      </a>
+                    </>
+                  )}
+                </SkeletonLoader>
               </div>
             )}
             <iframe

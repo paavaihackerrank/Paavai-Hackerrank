@@ -10,13 +10,13 @@ import {
   ExternalLink,
   LogIn,
   MapPin,
-  RefreshCw,
   ScanLine,
 } from 'lucide-react';
 import { EventCheckIn, EventCheckInCode } from '../config/rbacAndData';
 import { useApp } from '../context/AppContext';
 import { NotificationBanner } from '../components/NotificationBanner';
 import { PageSeo } from '../components/PageSeo';
+import { SkeletonLoader } from '../components/SkeletonLoader';
 import { downloadCertificatePng } from '../lib/certificateCanvas';
 
 interface BarcodeDetectorResult {
@@ -249,13 +249,13 @@ export const EventCheckInPage: React.FC = () => {
     : '/checkin';
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-14 space-y-8">
+    <div className="page-shell-compact">
       <PageSeo
         title="Event QR Check-In"
         description="Verify attendance at Paavai HackerRank Campus Crew coding contests and workshops using your event QR check-in code."
         canonicalPath="/checkin"
       />
-      <header className="space-y-2 border-b border-slate-200 dark:border-slate-800 pb-6">
+      <header className="space-y-2 border-b border-slate-200 dark:border-slate-800 pb-stack-sm">
         <p className="font-mono text-xs font-semibold text-[#009942] dark:text-[#00EA64]">
           Event Attendance · QR Check-In Verification
         </p>
@@ -281,12 +281,11 @@ export const EventCheckInPage: React.FC = () => {
 
       {/* Check-In Result Card */}
       {loading && (
-        <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] flex items-center gap-3">
-          <RefreshCw className="w-5 h-5 text-[#009942] dark:text-[#00EA64] animate-spin" aria-hidden="true" />
-          <p className="font-mono text-sm text-slate-700 dark:text-slate-200">
-            Verifying event check-in code and recording attendance...
-          </p>
-        </div>
+        <SkeletonLoader
+          variant="card"
+          compact
+          label="Verifying event check-in code and recording attendance..."
+        />
       )}
 
       {error && (
@@ -306,31 +305,31 @@ export const EventCheckInPage: React.FC = () => {
       {confirmedCheckIn && (
         <section
           aria-label="Confirmed Check-In Pass"
-          className="p-6 sm:p-8 rounded-xl border border-[#00EA64]/50 bg-white dark:bg-[#121821] space-y-6"
+          className="card-pad-lg rounded-xl border border-[#00EA64]/50 bg-white dark:bg-[#121821] stack-y-sm"
         >
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
-            <div className="flex items-start gap-3">
+            <div className="flex items-start gap-3 min-w-0">
               <CheckCircle2
                 className="w-6 h-6 text-[#009942] dark:text-[#00EA64] shrink-0 mt-0.5"
                 aria-hidden="true"
               />
-              <div className="space-y-1">
+              <div className="space-y-1 min-w-0">
                 <p className="font-mono text-xs font-semibold text-[#009942] dark:text-[#00EA64]">
                   {alreadyCheckedIn ? 'Already Checked In' : 'Check-In Recorded in Firestore'}
                 </p>
-                <h2 className="font-mono text-xl font-bold text-slate-900 dark:text-white">
+                <h2 className="font-mono text-lg sm:text-xl font-bold text-slate-900 dark:text-white break-words">
                   {confirmedCheckIn.eventTitle}
                 </h2>
                 {lookupDoc?.venue && (
                   <p className="text-xs text-slate-500 dark:text-slate-400 inline-flex items-center gap-1.5">
-                    <MapPin className="w-3.5 h-3.5" aria-hidden="true" />
+                    <MapPin className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                     <span>{lookupDoc.venue}</span>
                   </p>
                 )}
               </div>
             </div>
-            <div className="font-mono text-xs text-slate-500 dark:text-slate-400 sm:text-right tabular-nums">
-              <p>Code: {confirmedCheckIn.checkInCode}</p>
+            <div className="font-mono text-xs text-slate-500 dark:text-slate-400 sm:text-right tabular-nums shrink-0">
+              <p className="break-all">Code: {confirmedCheckIn.checkInCode}</p>
               <p>
                 {new Date(confirmedCheckIn.checkedInAt).toLocaleString('en-IN', {
                   day: 'numeric',
@@ -343,7 +342,7 @@ export const EventCheckInPage: React.FC = () => {
             </div>
           </div>
 
-          <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
+          <dl className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 grid-gutter text-xs">
             <div>
               <dt className="font-mono text-slate-500 dark:text-slate-400">Attendee Name</dt>
               <dd className="text-sm font-semibold text-slate-900 dark:text-white mt-0.5">
@@ -429,7 +428,7 @@ export const EventCheckInPage: React.FC = () => {
 
       {/* Guest / Unauthenticated Prompt when valid QR code was scanned */}
       {!loading && !currentUser && lookupDoc && (
-        <section className="p-6 sm:p-8 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] space-y-5">
+        <section className="card-pad-lg rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] stack-y-sm">
           <div className="space-y-1.5">
             <p className="font-mono text-xs font-semibold text-[#009942] dark:text-[#00EA64]">
               Event Found · Sign In to Complete Check-In
@@ -467,10 +466,10 @@ export const EventCheckInPage: React.FC = () => {
       )}
 
       {/* Scanner & Manual Code Entry */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        <div className="lg:col-span-6 p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] space-y-4">
-          <div className="flex items-center justify-between gap-3">
-            <div>
+      <div className="grid grid-cols-1 lg:grid-cols-12 grid-gutter">
+        <div className="lg:col-span-6 min-w-0 card-pad rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0">
               <h2 className="font-mono text-base font-bold text-slate-900 dark:text-white">
                 Scan QR Code
               </h2>
@@ -522,7 +521,7 @@ export const EventCheckInPage: React.FC = () => {
               </div>
             </div>
           ) : (
-            <div className="py-10 px-6 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-[#0B0F14]/70 text-center space-y-2">
+            <div className="space-section-y-sm card-px rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-[#0B0F14]/70 text-center space-y-2">
               <ScanLine className="w-8 h-8 text-slate-400 mx-auto" aria-hidden="true" />
               <p className="font-mono text-xs text-slate-600 dark:text-slate-300">
                 Point your phone camera at the event QR code, or launch the in-app scanner.
@@ -532,14 +531,14 @@ export const EventCheckInPage: React.FC = () => {
         </div>
 
         {/* Manual Check-In Code Entry */}
-        <div className="lg:col-span-6 p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] space-y-4">
+        <div className="lg:col-span-6 min-w-0 card-pad rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] space-y-4">
           <div className="space-y-1">
             <h2 className="font-mono text-base font-bold text-slate-900 dark:text-white">
               Enter Unique Event ID
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
               Paste the Event Check-In ID displayed beneath the QR code (e.g.,{' '}
-              <span className="font-mono">HRCC-DYNAMI-8F3A2C</span>) or its full scan URL.
+              <span className="font-mono break-all">HRCC-DYNAMI-8F3A2C</span>) or its full scan URL.
             </p>
           </div>
 
@@ -580,7 +579,7 @@ export const EventCheckInPage: React.FC = () => {
       {/* Member's Own Check-In History */}
       {currentUser && (
         <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] overflow-hidden">
-          <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+          <div className="card-px py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
             <h2 className="font-mono text-sm font-bold text-slate-900 dark:text-white">
               My Checked-In Events ({eventCheckIns.filter((c) => c.userId === currentUser.id).length})
             </h2>
@@ -593,7 +592,7 @@ export const EventCheckInPage: React.FC = () => {
           </div>
           <div className="divide-y divide-slate-200 dark:divide-slate-800">
             {eventCheckIns.filter((c) => c.userId === currentUser.id).length === 0 ? (
-              <p className="p-6 text-xs text-slate-500 dark:text-slate-400">
+              <p className="card-pad text-xs text-slate-500 dark:text-slate-400">
                 No event check-ins recorded under your account yet.
               </p>
             ) : (
@@ -606,13 +605,13 @@ export const EventCheckInPage: React.FC = () => {
                   return (
                     <div
                       key={c.id}
-                      className="px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                      className="card-px py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                     >
                       <div className="min-w-0">
                         <p className="font-mono text-sm font-semibold text-slate-900 dark:text-white truncate">
                           {c.eventTitle}
                         </p>
-                        <p className="text-xs font-mono text-slate-500 dark:text-slate-400">
+                        <p className="text-xs font-mono text-slate-500 dark:text-slate-400 break-words">
                           {c.checkInCode} · {c.registerNumber} ·{' '}
                           {new Date(c.checkedInAt).toLocaleString('en-IN', {
                             day: 'numeric',

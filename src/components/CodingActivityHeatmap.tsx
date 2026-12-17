@@ -345,7 +345,7 @@ export const CodingActivityHeatmap: React.FC<CodingActivityHeatmapProps> = ({
   return (
     <section
       aria-label="Coding Activity Contribution Heatmap"
-      className="p-6 sm:p-8 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] space-y-6"
+      className="min-w-0 card-pad-lg rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] stack-y-sm"
     >
       {/* Header + Action */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -415,7 +415,7 @@ export const CodingActivityHeatmap: React.FC<CodingActivityHeatmapProps> = ({
                 value={manualHrTotal}
                 onChange={(e) => setManualHrTotal(e.target.value)}
                 placeholder="Current HackerRank total solved (e.g. 42)"
-                className="h-8 px-2.5 w-64 rounded-md text-xs font-mono bg-white dark:bg-[#0B0F14] border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white"
+                className="h-9 px-2.5 w-full sm:w-64 rounded-md text-xs font-mono bg-white dark:bg-[#0B0F14] border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white"
               />
               <button
                 type="button"
@@ -444,10 +444,10 @@ export const CodingActivityHeatmap: React.FC<CodingActivityHeatmapProps> = ({
       {showLogForm && (
         <form
           onSubmit={handleLogSubmit}
-          className="p-4 sm:p-5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B0F14] space-y-4"
+          className="card-pad rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B0F14] space-y-4"
         >
-          <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
-            <div className="sm:col-span-3">
+          <div className="grid grid-cols-1 md:grid-cols-12 grid-gutter">
+            <div className="md:col-span-3">
               <label className="block text-xs font-mono text-slate-500 dark:text-slate-400 mb-1">
                 Platform
               </label>
@@ -464,7 +464,7 @@ export const CodingActivityHeatmap: React.FC<CodingActivityHeatmapProps> = ({
               </select>
             </div>
 
-            <div className="sm:col-span-3">
+            <div className="md:col-span-3">
               <label className="block text-xs font-mono text-slate-500 dark:text-slate-400 mb-1">
                 Date
               </label>
@@ -478,7 +478,7 @@ export const CodingActivityHeatmap: React.FC<CodingActivityHeatmapProps> = ({
               />
             </div>
 
-            <div className="sm:col-span-2">
+            <div className="md:col-span-2">
               <label className="block text-xs font-mono text-slate-500 dark:text-slate-400 mb-1">
                 Solved / Count
               </label>
@@ -493,7 +493,7 @@ export const CodingActivityHeatmap: React.FC<CodingActivityHeatmapProps> = ({
               />
             </div>
 
-            <div className="sm:col-span-4">
+            <div className="md:col-span-4">
               <label className="block text-xs font-mono text-slate-500 dark:text-slate-400 mb-1">
                 Topic / Problem / Commit Summary
               </label>
@@ -508,7 +508,7 @@ export const CodingActivityHeatmap: React.FC<CodingActivityHeatmapProps> = ({
               />
             </div>
 
-            <div className="sm:col-span-12">
+            <div className="md:col-span-12">
               <label className="block text-xs font-mono text-slate-500 dark:text-slate-400 mb-1">
                 Optional Solution Notes / Document Link (Google Drive PDF, Docs, Slides, or HTTPS)
               </label>
@@ -584,7 +584,7 @@ export const CodingActivityHeatmap: React.FC<CodingActivityHeatmapProps> = ({
       </div>
 
       {/* Quantitative Summary Strip */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 py-3 border-y border-slate-200 dark:border-slate-800">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 grid-gutter py-3 border-y border-slate-200 dark:border-slate-800">
         <div>
           <p className="font-mono text-xl font-bold tabular-nums text-slate-900 dark:text-white">
             {totalCompletions.toLocaleString()}
@@ -720,7 +720,7 @@ export const CodingActivityHeatmap: React.FC<CodingActivityHeatmapProps> = ({
       <div className="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
         {selectedDayEntries.length > 0 ? (
           <>
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="font-mono text-xs font-semibold text-slate-900 dark:text-white">
                 Activity on {formatReadableDate(selectedDate)} ({selectedDayTotal} total)
               </h3>
@@ -782,7 +782,7 @@ export const CodingActivityHeatmap: React.FC<CodingActivityHeatmapProps> = ({
             </div>
           </>
         ) : unifiedEntries.length === 0 ? (
-          <div className="p-5 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/60 dark:bg-[#0B0F14] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="card-pad rounded-lg border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/60 dark:bg-[#0B0F14] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="space-y-1">
               <p className="text-sm font-medium text-slate-900 dark:text-white">
                 No coding completions logged yet
@@ -802,7 +802,7 @@ export const CodingActivityHeatmap: React.FC<CodingActivityHeatmapProps> = ({
           </div>
         ) : (
           <div className="space-y-2.5">
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-xs text-slate-500 dark:text-slate-400">
                 No activity logged on {formatReadableDate(selectedDate)}. Showing latest completions:
               </p>

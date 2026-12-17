@@ -8,11 +8,11 @@ import {
   Eye,
   EyeOff,
   KeyRound,
-  Loader2,
   MailCheck,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { PageSeo } from '../components/PageSeo';
+import { SkeletonLoader } from '../components/SkeletonLoader';
 
 type ActionPhase = 'checking' | 'reset_form' | 'success' | 'error';
 
@@ -123,23 +123,20 @@ export const EmailActionPage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-lg mx-auto px-4 sm:px-6 py-16">
+    <div className="max-w-lg mx-auto px-[var(--space-container-x)] space-section-y">
       <PageSeo
         title={mode === 'resetPassword' ? 'Reset Password' : 'Email Action Verification'}
         description="Complete email verification or password reset for your HackerRank Campus Crew account."
         noIndex
       />
-      <div className="p-7 sm:p-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] space-y-6">
+      <div className="card-pad-lg rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] stack-y-sm">
         {phase === 'checking' && (
-          <div className="flex flex-col items-center text-center py-6 space-y-3">
-            <Loader2 className="w-8 h-8 text-[#00EA64] animate-spin" aria-hidden="true" />
-            <h1 className="font-mono text-lg font-bold text-slate-900 dark:text-white">
-              Validating Security Link...
-            </h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Verifying your Firebase Authentication action code.
-            </p>
-          </div>
+          <SkeletonLoader
+            variant="card"
+            compact
+            className="border-0 bg-transparent dark:bg-transparent p-0"
+            label="Validating security link..."
+          />
         )}
 
         {phase === 'error' && (
@@ -177,11 +174,11 @@ export const EmailActionPage: React.FC = () => {
         )}
 
         {phase === 'reset_form' && (
-          <div className="space-y-5">
+          <div className="stack-y-sm">
             {/* Step Progress */}
             <div
               aria-label="Password recovery progress"
-              className="flex items-center justify-between gap-2 pb-3 border-b border-slate-200 dark:border-slate-800 text-[11px] font-mono"
+              className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 pb-3 border-b border-slate-200 dark:border-slate-800 text-[11px] font-mono"
             >
               <span className="text-slate-500 dark:text-slate-400">1. Verify Email</span>
               <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">

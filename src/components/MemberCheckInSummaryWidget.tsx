@@ -1,19 +1,22 @@
 import React, { useMemo } from 'react';
 import { QrCode, UserCheck, Users } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { SkeletonLoader } from './SkeletonLoader';
 
 export interface MemberCheckInSummaryWidgetProps {
   isLead?: boolean;
   onOpenCheckIns?: () => void;
   onOpenMembers?: () => void;
+  loading?: boolean;
 }
 
 export const MemberCheckInSummaryWidget: React.FC<MemberCheckInSummaryWidgetProps> = ({
   isLead = false,
   onOpenCheckIns,
   onOpenMembers,
+  loading = false,
 }) => {
-  const { users, publicProfiles, teamMembers, registrations, eventCheckIns } = useApp();
+  const { authReady, users, publicProfiles, teamMembers, registrations, eventCheckIns } = useApp();
 
   const stats = useMemo(() => {
     // Track distinct events attended per unique userId from live /event_checkins
@@ -87,10 +90,14 @@ export const MemberCheckInSummaryWidget: React.FC<MemberCheckInSummaryWidgetProp
     };
   }, [users, publicProfiles, teamMembers, registrations, eventCheckIns]);
 
+  if (loading || !authReady) {
+    return <SkeletonLoader variant="widget" label="Loading member check-in summary..." />;
+  }
+
   return (
     <section
       aria-label="Registered members versus checked-in attendees summary"
-      className="w-full h-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] p-5 sm:p-6 flex flex-col justify-between gap-5"
+      className="w-full h-full min-w-0 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] card-pad flex flex-col justify-between grid-gutter"
     >
       {/* Header */}
       <div className="space-y-1">
@@ -115,12 +122,12 @@ export const MemberCheckInSummaryWidget: React.FC<MemberCheckInSummaryWidgetProp
       </div>
 
       {/* Primary KPI Comparison Split */}
-      <div className="grid grid-cols-2 divide-x divide-slate-200 dark:divide-slate-800 py-1">
-        <div className="pr-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-slate-200 dark:divide-slate-800 py-1">
+        <div className="pb-3 md:pb-0 md:pr-4 min-w-0">
           <p className="font-mono text-xs text-slate-500 dark:text-slate-400">
             Registered Members
           </p>
-          <p className="mt-1.5 font-mono text-3xl sm:text-4xl font-bold tabular-nums text-slate-900 dark:text-white">
+          <p className="mt-1.5 font-mono text-2xl sm:text-4xl font-bold tabular-nums text-slate-900 dark:text-white">
             {stats.totalRegistered.toLocaleString()}
           </p>
           <p className="mt-1 font-mono text-[11px] text-slate-500 dark:text-slate-400">
@@ -128,11 +135,11 @@ export const MemberCheckInSummaryWidget: React.FC<MemberCheckInSummaryWidgetProp
           </p>
         </div>
 
-        <div className="pl-4 sm:pl-6">
+        <div className="pt-3 md:pt-0 md:pl-6 min-w-0">
           <p className="font-mono text-xs text-slate-500 dark:text-slate-400">
             Checked In (1+ Events)
           </p>
-          <p className="mt-1.5 font-mono text-3xl sm:text-4xl font-bold tabular-nums text-[#009942] dark:text-[#00EA64]">
+          <p className="mt-1.5 font-mono text-2xl sm:text-4xl font-bold tabular-nums text-[#009942] dark:text-[#00EA64]">
             {stats.checkedInMemberCount.toLocaleString()}
           </p>
           <p className="mt-1 font-mono text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
@@ -178,7 +185,7 @@ export const MemberCheckInSummaryWidget: React.FC<MemberCheckInSummaryWidgetProp
 
       {/* Secondary Breakdown & Quick Actions Footer */}
       <div className="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-4">
-        <div className="grid grid-cols-3 gap-3 font-mono tabular-nums">
+        <div className="grid grid-cols-1 md:grid-cols-3 grid-gutter font-mono tabular-nums">
           <div>
             <p className="text-[11px] text-slate-500 dark:text-slate-400">RSVPed Users</p>
             <p className="mt-0.5 text-sm font-bold text-slate-900 dark:text-white">

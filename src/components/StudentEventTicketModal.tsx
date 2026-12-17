@@ -17,6 +17,7 @@ import {
   EventRegistration,
 } from '../config/rbacAndData';
 import { downloadFormattedQrPassPng } from './RsvpQrPassCard';
+import { SkeletonLoader } from './SkeletonLoader';
 
 interface StudentEventTicketModalProps {
   registration: EventRegistration;
@@ -69,11 +70,16 @@ export const StudentEventTicketModal: React.FC<StudentEventTicketModalProps> = (
   }, [qrPayload]);
 
   useEffect(() => {
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, [onClose]);
 
   const handleDownloadPass = () => {
@@ -114,11 +120,11 @@ export const StudentEventTicketModal: React.FC<StudentEventTicketModalProps> = (
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] shadow-2xl overflow-hidden"
+        className="w-full max-w-md max-h-[90dvh] flex flex-col rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0E141C] flex items-center justify-between gap-3">
+        <div className="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0E141C] flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-2 min-w-0">
             <QrCode className="w-4 h-4 text-[#009942] dark:text-[#00EA64] shrink-0" aria-hidden="true" />
             <h3
@@ -132,14 +138,14 @@ export const StudentEventTicketModal: React.FC<StudentEventTicketModalProps> = (
             type="button"
             onClick={onClose}
             aria-label="Close entry pass"
-            className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors"
+            className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Body */}
-        <div className="p-6 space-y-5">
+        <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-6 space-y-4 sm:space-y-5">
           <div className="space-y-1.5">
             <div className="flex items-center justify-between gap-2">
               <span className="font-mono text-[11px] uppercase tracking-wider text-[#009942] dark:text-[#00EA64] font-semibold">
@@ -188,9 +194,11 @@ export const StudentEventTicketModal: React.FC<StudentEventTicketModalProps> = (
                 className="w-52 h-52 object-contain"
               />
             ) : (
-              <div className="w-52 h-52 flex items-center justify-center text-xs font-mono text-slate-500">
-                Generating unique QR...
-              </div>
+              <SkeletonLoader
+                variant="qr"
+                className="w-52 h-52"
+                label="Generating unique QR pass..."
+              />
             )}
             <p className="mt-3 font-mono text-sm font-bold tracking-wider text-slate-900 tabular-nums">
               {ticketCode}
@@ -201,26 +209,26 @@ export const StudentEventTicketModal: React.FC<StudentEventTicketModalProps> = (
           </div>
 
           {/* Attendee Metadata */}
-          <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0B0F14] border border-slate-200 dark:border-slate-800 grid grid-cols-2 gap-2 text-xs">
-            <div>
+          <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0B0F14] border border-slate-200 dark:border-slate-800 grid grid-cols-1 md:grid-cols-2 grid-gutter-sm text-xs">
+            <div className="min-w-0">
               <p className="font-mono text-[10px] uppercase text-slate-500">Attendee</p>
               <p className="font-semibold text-slate-900 dark:text-white truncate">
                 {registration.userName}
               </p>
             </div>
-            <div>
+            <div className="min-w-0">
               <p className="font-mono text-[10px] uppercase text-slate-500">Register No.</p>
-              <p className="font-mono font-semibold text-slate-900 dark:text-white">
+              <p className="font-mono font-semibold text-slate-900 dark:text-white break-all">
                 {registration.registerNumber}
               </p>
             </div>
-            <div>
+            <div className="min-w-0">
               <p className="font-mono text-[10px] uppercase text-slate-500">Department</p>
               <p className="text-slate-700 dark:text-slate-300">
                 {registration.department} · {registration.year}
               </p>
             </div>
-            <div>
+            <div className="min-w-0">
               <p className="font-mono text-[10px] uppercase text-slate-500">QR Email Status</p>
               <p className="font-mono text-slate-700 dark:text-slate-300 capitalize">
                 {registration.ticketEmailStatus === 'sent'
@@ -233,26 +241,26 @@ export const StudentEventTicketModal: React.FC<StudentEventTicketModalProps> = (
           </div>
 
           {/* Actions */}
-          <div className="grid grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-1 md:grid-cols-2 grid-gutter-sm">
             <button
               type="button"
               onClick={handleDownloadPass}
               disabled={!qrDataUrl}
-              className="py-2.5 px-3 rounded-lg text-xs font-semibold bg-[#00EA64] text-[#0B0F14] hover:bg-[#00d35a] disabled:opacity-50 inline-flex items-center justify-center gap-1.5"
+              className="py-2.5 px-3 rounded-lg text-xs font-semibold bg-[#00EA64] text-[#0B0F14] hover:bg-[#00d35a] disabled:opacity-50 inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
             >
-              <Download className="w-3.5 h-3.5" aria-hidden="true" />
+              <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>Download QR PNG</span>
             </button>
             <button
               type="button"
               onClick={handleResend}
               disabled={resending}
-              className="py-2.5 px-3 rounded-lg text-xs font-mono border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:border-[#00EA64] disabled:opacity-50 inline-flex items-center justify-center gap-1.5"
+              className="py-2.5 px-3 rounded-lg text-xs font-mono border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:border-[#00EA64] disabled:opacity-50 inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
             >
               {resending ? (
-                <RefreshCw className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+                <RefreshCw className="w-3.5 h-3.5 animate-spin shrink-0" aria-hidden="true" />
               ) : (
-                <Mail className="w-3.5 h-3.5" aria-hidden="true" />
+                <Mail className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               )}
               <span>{resending ? 'Sending…' : 'Email QR Pass'}</span>
             </button>

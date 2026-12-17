@@ -111,7 +111,7 @@ export const ForgotPassword: React.FC<ForgotPasswordProps> = ({
       {/* Compact Recovery Step Progress */}
       <div
         aria-label="Password recovery progress"
-        className="flex items-center justify-between gap-2 pb-3 border-b border-slate-200 dark:border-slate-800 text-[11px] font-mono"
+        className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 pb-3 border-b border-slate-200 dark:border-slate-800 text-[11px] font-mono"
       >
         <span
           className={

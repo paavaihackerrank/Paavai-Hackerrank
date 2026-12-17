@@ -41,7 +41,7 @@ export const ResourcesPage: React.FC = () => {
   const completedCount = resources.filter((r) => completedResourceIds.includes(r.id)).length;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-14 space-y-10">
+    <div className="page-shell">
       <PageSeo
         title={queryFilter ? `Roadmap: "${queryFilter}"` : 'Learning Roadmap & Practice Sheets'}
         description={`Explore ${resources.length} curated practice tracks across DSA, Python, Java, SQL, and Problem Solving by HackerRank Campus Crew at Paavai Engineering College.`}
@@ -50,7 +50,7 @@ export const ResourcesPage: React.FC = () => {
         keywords={['DSA Roadmap', 'Python Track', 'Java Practice', 'SQL Problems', 'Paavai']}
       />
       <header className="space-y-4">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div className="flex flex-col md:flex-row md:items-end justify-between grid-gutter">
           <div className="space-y-3 max-w-2xl">
             <p className="font-mono text-xs font-semibold text-[#009942] dark:text-[#00EA64]">
               Curated Curriculum · 5 Core Tracks
@@ -86,16 +86,16 @@ export const ResourcesPage: React.FC = () => {
         </div>
 
         {/* Track Filter Tabs */}
-        <div className="flex flex-wrap items-center gap-1.5 pt-2">
+        <div className="flex flex-wrap items-center gap-2 pt-2">
           {TRACKS.map((track) => (
             <button
               key={track}
               type="button"
               onClick={() => setSelectedTrack(track)}
-              className={`px-3.5 py-2 rounded-lg text-xs font-mono font-medium transition-colors whitespace-nowrap shrink-0 ${
+              className={`h-9 px-3.5 rounded-lg text-xs font-mono font-medium border inline-flex items-center justify-center transition-colors whitespace-nowrap shrink-0 ${
                 selectedTrack === track
-                  ? 'bg-[#00EA64] text-[#0B0F14] font-semibold'
-                  : 'bg-white dark:bg-[#121821] border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-[#00EA64]/60'
+                  ? 'bg-[#00EA64] text-[#0B0F14] border-transparent font-semibold'
+                  : 'bg-white dark:bg-[#121821] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-[#00EA64]/60'
               }`}
             >
               {track}
@@ -126,7 +126,7 @@ export const ResourcesPage: React.FC = () => {
 
       {/* Resource Access Banner for Guests */}
       {!canViewFull && (
-        <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="card-pad rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
             <Lock className="w-5 h-5 text-[#009942] dark:text-[#00EA64] shrink-0 mt-0.5" aria-hidden="true" />
             <div>
@@ -150,7 +150,7 @@ export const ResourcesPage: React.FC = () => {
 
       {/* Roadmap Modules Grid */}
       {filtered.length === 0 ? (
-        <div className="p-12 text-center rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821]">
+        <div className="card-pad-lg space-section-y-sm text-center rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821]">
           <p className="font-mono text-sm text-slate-600 dark:text-slate-400">
             {resources.length === 0
               ? 'No learning roadmap modules have been published yet.'
@@ -158,7 +158,7 @@ export const ResourcesPage: React.FC = () => {
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 grid-gutter">
         {filtered.map((res, index) => {
           const isLocked = res.access === 'full' && !canViewFull;
           const isCompleted = completedResourceIds.includes(res.id);
@@ -166,18 +166,18 @@ export const ResourcesPage: React.FC = () => {
           return (
             <article
               key={res.id}
-              className={`p-6 rounded-xl border bg-white dark:bg-[#121821] flex flex-col justify-between gap-5 transition-colors ${
+              className={`card-pad rounded-xl border bg-white dark:bg-[#121821] flex flex-col justify-between stack-gap-sm transition-colors ${
                 isLocked
                   ? 'border-slate-200/80 dark:border-slate-800/70 opacity-85'
                   : 'border-slate-200 dark:border-slate-800 hover:border-[#00EA64]/50'
               }`}
             >
               <div className="space-y-3">
-                <div className="flex items-center justify-between gap-2 text-xs font-mono text-slate-500 dark:text-slate-400">
-                  <span>
+                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs font-mono text-slate-500 dark:text-slate-400">
+                  <span className="whitespace-nowrap">
                     {String(index + 1).padStart(2, '0')}. {res.track} · {res.level}
                   </span>
-                  <span className="tabular-nums">
+                  <span className="tabular-nums whitespace-nowrap">
                     {res.problemCount} problems · {res.estimatedHours}h
                   </span>
                 </div>
@@ -195,16 +195,16 @@ export const ResourcesPage: React.FC = () => {
                 </p>
               </div>
 
-              <div className="pt-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+              <div className="pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2.5">
                 {isLocked ? (
                   <>
-                    <span className="inline-flex items-center gap-1.5 text-xs font-mono text-slate-500 dark:text-slate-400">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-mono text-slate-500 dark:text-slate-400 whitespace-nowrap">
                       <Lock className="w-3.5 h-3.5" aria-hidden="true" />
                       Members Only
                     </span>
                     <Link
                       to="/login"
-                      className="text-xs font-mono font-semibold text-[#009942] dark:text-[#00EA64] hover:underline"
+                      className="text-xs font-mono font-semibold text-[#009942] dark:text-[#00EA64] hover:underline whitespace-nowrap shrink-0"
                     >
                       Login to access →
                     </Link>
@@ -215,26 +215,26 @@ export const ResourcesPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => toggleResourceCompleted(res.id)}
-                        className={`inline-flex items-center gap-1.5 text-xs font-medium transition-colors ${
+                        className={`inline-flex items-center gap-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                           isCompleted
                             ? 'text-[#009942] dark:text-[#00EA64]'
                             : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                         }`}
                       >
                         {isCompleted ? (
-                          <CheckCircle2 className="w-4 h-4" />
+                          <CheckCircle2 className="w-4 h-4 shrink-0" />
                         ) : (
-                          <Circle className="w-4 h-4" />
+                          <Circle className="w-4 h-4 shrink-0" />
                         )}
                         <span>{isCompleted ? 'Completed' : 'Mark complete'}</span>
                       </button>
                     ) : (
-                      <span className="text-xs font-mono text-slate-500 dark:text-slate-400">
+                      <span className="text-xs font-mono text-slate-500 dark:text-slate-400 whitespace-nowrap">
                         Open Starter Module
                       </span>
                     )}
 
-                    <div className="flex items-center gap-3">
+                    <div className="flex flex-wrap items-center gap-3">
                       {(res.documentUrl || isGoogleDriveUrl(res.url)) && (
                         <button
                           type="button"

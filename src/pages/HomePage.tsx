@@ -6,6 +6,7 @@ import { CHAPTER_IMAGES } from '../config/rbacAndData';
 import { useApp } from '../context/AppContext';
 import { SafeImage } from '../components/SafeImage';
 import { MemberSpotlight } from '../components/MemberSpotlight';
+import { SectionDivider } from '../components/SectionDivider';
 import { UpcomingEventsTicker } from '../components/UpcomingEventsTicker';
 import { PageSeo, SITE_NAME } from '../components/PageSeo';
 
@@ -29,14 +30,6 @@ export const HomePage: React.FC = () => {
     () => events.filter((e) => e.status === 'approved'),
     [events]
   );
-  const upcomingEvents = useMemo(
-    () =>
-      approvedEvents
-        .filter((e) => new Date(e.dateISO).getTime() > Date.now())
-        .sort((a, b) => new Date(a.dateISO).getTime() - new Date(b.dateISO).getTime()),
-    [approvedEvents]
-  );
-  const nextEvent = upcomingEvents[0];
 
   const topThree = useMemo(
     () => [...leaderboard].sort((a, b) => b.score - a.score).slice(0, 3),
@@ -78,20 +71,20 @@ export const HomePage: React.FC = () => {
       />
       {/* Approved Campus Announcement Strip */}
       {approvedAnnouncements.length > 0 && (
-        <div className="border-b border-slate-200 dark:border-slate-800/80 bg-slate-100/90 dark:bg-[#101720]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <Megaphone className="w-3.5 h-3.5 text-[#009942] dark:text-[#00EA64] shrink-0" aria-hidden="true" />
-              <span className="font-mono font-semibold text-slate-900 dark:text-white shrink-0">
-                {approvedAnnouncements[0].title}:
-              </span>
-              <span className="text-slate-600 dark:text-slate-300 truncate">
-                {approvedAnnouncements[0].message}
-              </span>
+        <div className="overflow-hidden border-b border-slate-200 dark:border-slate-800/80 bg-slate-100/90 dark:bg-[#101720]">
+          <div className="layout-container py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 text-xs">
+            <div className="flex items-start sm:items-center gap-2.5 min-w-0 flex-1">
+              <Megaphone className="w-3.5 h-3.5 mt-0.5 sm:mt-0 text-[#009942] dark:text-[#00EA64] shrink-0" aria-hidden="true" />
+              <p className="min-w-0 flex-1 line-clamp-2 sm:truncate text-slate-600 dark:text-slate-300 leading-snug">
+                <strong className="font-mono font-semibold text-slate-900 dark:text-white mr-1.5">
+                  {approvedAnnouncements[0].title}:
+                </strong>
+                <span>{approvedAnnouncements[0].message}</span>
+              </p>
             </div>
             <Link
               to="/events"
-              className="font-mono text-[#009942] dark:text-[#00EA64] hover:underline whitespace-nowrap shrink-0 flex items-center gap-1"
+              className="interactive-transition font-mono text-[#009942] dark:text-[#00EA64] hover:underline whitespace-nowrap shrink-0 inline-flex items-center gap-1 self-start sm:self-auto"
             >
               <span>View schedule</span>
               <ChevronRight className="w-3.5 h-3.5" />
@@ -100,29 +93,26 @@ export const HomePage: React.FC = () => {
         </div>
       )}
 
-      {/* Real-Time Upcoming Events Countdown Ticker */}
-      <UpcomingEventsTicker />
-
       {/* Hero Section */}
-      <section className="relative overflow-hidden bg-tech-grid border-b border-slate-200 dark:border-slate-800/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-16 lg:py-24">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
+      <section className="relative overflow-hidden bg-tech-grid py-[var(--space-hero-y)]">
+        <div className="layout-container">
+          <div className="grid grid-cols-1 lg:grid-cols-12 grid-gutter items-stretch">
             {/* Left Copy Column */}
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-              className="lg:col-span-6 flex flex-col justify-center space-y-6"
+              className="lg:col-span-6 min-w-0 flex flex-col justify-center stack-y-sm"
             >
-              <p className="font-mono text-xs sm:text-sm font-medium text-[#009942] dark:text-[#00EA64]">
+              <p className="font-mono text-xs sm:text-sm font-medium text-[#009942] dark:text-[#00EA64] break-words">
                 {siteSettings.chapterName} · {siteSettings.collegeName}
               </p>
 
-              <h1 className="font-mono text-4xl sm:text-5xl lg:text-[3.5rem] font-bold tracking-tight leading-[1.1] text-slate-900 dark:text-white">
+              <h1 className="font-mono text-fluid-hero font-bold text-slate-900 dark:text-white">
                 {siteSettings.tagline}
               </h1>
 
-              <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-xl">
+              <p className="text-sm min-[360px]:text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-xl">
                 The official student-led competitive programming community at{' '}
                 <span className="font-medium text-slate-900 dark:text-white">
                   {siteSettings.collegeName}
@@ -135,32 +125,32 @@ export const HomePage: React.FC = () => {
                 {can('canSubmitJoinRequest') && siteSettings.applicationsOpen ? (
                   <Link
                     to="/join"
-                    className="px-6 py-3 rounded-lg font-semibold text-sm bg-[#00EA64] text-[#0B0F14] hover:bg-[#00d35a] transition-colors inline-flex items-center gap-2 whitespace-nowrap shrink-0"
+                    className="interactive-transition w-full min-[420px]:w-auto h-11 px-4 min-[360px]:px-6 rounded-lg font-semibold text-sm border border-transparent bg-[#00EA64] text-[#0B0F14] hover:bg-[#00d35a] inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0"
                   >
                     <span>Request to Join</span>
-                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                    <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
                   </Link>
                 ) : can('canAccessCrewDashboard') ? (
                   <Link
                     to="/dashboard"
-                    className="px-6 py-3 rounded-lg font-semibold text-sm bg-[#00EA64] text-[#0B0F14] hover:bg-[#00d35a] transition-colors inline-flex items-center gap-2 whitespace-nowrap shrink-0"
+                    className="interactive-transition w-full min-[420px]:w-auto h-11 px-4 min-[360px]:px-6 rounded-lg font-semibold text-sm border border-transparent bg-[#00EA64] text-[#0B0F14] hover:bg-[#00d35a] inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0"
                   >
                     <span>Open Crew Dashboard</span>
-                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                    <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
                   </Link>
                 ) : (
                   <Link
                     to="/resources"
-                    className="px-6 py-3 rounded-lg font-semibold text-sm bg-[#00EA64] text-[#0B0F14] hover:bg-[#00d35a] transition-colors inline-flex items-center gap-2 whitespace-nowrap shrink-0"
+                    className="interactive-transition w-full min-[420px]:w-auto h-11 px-4 min-[360px]:px-6 rounded-lg font-semibold text-sm border border-transparent bg-[#00EA64] text-[#0B0F14] hover:bg-[#00d35a] inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0"
                   >
                     <span>Start Learning Roadmap</span>
-                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                    <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
                   </Link>
                 )}
 
                 <Link
                   to="/events"
-                  className="px-6 py-3 rounded-lg font-medium text-sm border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 hover:border-[#00EA64] transition-colors whitespace-nowrap shrink-0"
+                  className="interactive-transition w-full min-[420px]:w-auto h-11 px-4 min-[360px]:px-6 rounded-lg font-medium text-sm border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 hover:border-[#00EA64] inline-flex items-center justify-center whitespace-nowrap shrink-0"
                 >
                   Explore Events
                 </Link>
@@ -172,9 +162,9 @@ export const HomePage: React.FC = () => {
               initial={{ opacity: 0, scale: 0.98 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-              className="lg:col-span-6"
+              className="lg:col-span-6 min-w-0"
             >
-              <div className="relative h-full min-h-[280px] lg:min-h-[400px] rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-900">
+              <div className="relative h-full min-h-[220px] min-[360px]:min-h-[280px] lg:min-h-[400px] rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-900">
                 <SafeImage
                   src={CHAPTER_IMAGES.hero}
                   alt="Paavai Engineering College students collaborating during a HackerRank Campus Crew coding session"
@@ -183,7 +173,7 @@ export const HomePage: React.FC = () => {
                   priority
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#0B0F14]/90 via-[#0B0F14]/30 to-transparent" />
-                <div className="absolute bottom-0 inset-x-0 p-6 text-white">
+                <div className="absolute bottom-0 inset-x-0 card-pad text-white">
                   <p className="font-mono text-xs text-[#00EA64]">
                     Namakkal Campus · Weekly Algorithmic Labs
                   </p>
@@ -196,7 +186,7 @@ export const HomePage: React.FC = () => {
           </div>
 
           {/* Full-width Quantitative Proof Strip below Hero Split (100% live from Firestore) */}
-          <div className="mt-12 pt-8 border-t border-slate-200 dark:border-slate-800/90 grid grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="mt-stack pt-stack border-t border-slate-200 dark:border-slate-800/90 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 grid-gutter">
             <div>
               <p className="font-mono text-2xl sm:text-3xl font-bold tabular-nums text-slate-900 dark:text-white">
                 {teamMembers.length}
@@ -233,9 +223,11 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
+      <SectionDivider spacing="compact" />
+
       {/* About the Crew Section */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-20">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+      <section className="layout-container section-band">
+        <div className="grid grid-cols-1 lg:grid-cols-12 grid-gutter items-start">
           <div className="lg:col-span-5 space-y-4">
             <p className="font-mono text-xs font-semibold text-[#009942] dark:text-[#00EA64]">
               About the Chapter
@@ -252,7 +244,7 @@ export const HomePage: React.FC = () => {
             <div className="pt-2">
               <Link
                 to="/team"
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-[#009942] dark:text-[#00EA64] hover:underline"
+                className="interactive-transition inline-flex items-center gap-1.5 text-sm font-medium text-[#009942] dark:text-[#00EA64] hover:underline"
               >
                 <span>Meet the Campus Lead & Crew</span>
                 <ArrowRight className="w-4 h-4" />
@@ -260,8 +252,8 @@ export const HomePage: React.FC = () => {
             </div>
           </div>
 
-          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-6">
-            <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821]">
+          <div className="lg:col-span-7 grid grid-cols-1 md:grid-cols-2 grid-gutter">
+            <div className="interactive-card card-pad rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821]">
               <Code2 className="w-5 h-5 text-[#009942] dark:text-[#00EA64] mb-3" aria-hidden="true" />
               <h3 className="font-mono text-base font-semibold text-slate-900 dark:text-white">
                 01. Structured Roadmaps
@@ -272,7 +264,7 @@ export const HomePage: React.FC = () => {
               </p>
             </div>
 
-            <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821]">
+            <div className="interactive-card card-pad rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821]">
               <Trophy className="w-5 h-5 text-[#009942] dark:text-[#00EA64] mb-3" aria-hidden="true" />
               <h3 className="font-mono text-base font-semibold text-slate-900 dark:text-white">
                 02. Weekly Rated Contests
@@ -283,7 +275,7 @@ export const HomePage: React.FC = () => {
               </p>
             </div>
 
-            <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821]">
+            <div className="interactive-card card-pad rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821]">
               <Users className="w-5 h-5 text-[#009942] dark:text-[#00EA64] mb-3" aria-hidden="true" />
               <h3 className="font-mono text-base font-semibold text-slate-900 dark:text-white">
                 03. Peer Code Reviews
@@ -294,7 +286,7 @@ export const HomePage: React.FC = () => {
               </p>
             </div>
 
-            <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821]">
+            <div className="interactive-card card-pad rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821]">
               <Calendar className="w-5 h-5 text-[#009942] dark:text-[#00EA64] mb-3" aria-hidden="true" />
               <h3 className="font-mono text-base font-semibold text-slate-900 dark:text-white">
                 04. Placement Bootcamps
@@ -308,54 +300,18 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
+      <SectionDivider spacing="compact" />
+
       {/* Spotlight Row: Next Upcoming Event + Current Top 3 Coders */}
-      <section className="border-y border-slate-200 dark:border-slate-800/80 bg-white dark:bg-[#0E141C]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-16 grid grid-cols-1 lg:grid-cols-12 gap-8">
-          {/* Next Event Card */}
-          <div className="lg:col-span-7 p-6 sm:p-8 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#121821] flex flex-col justify-between">
-            <div>
-              <p className="font-mono text-xs text-[#009942] dark:text-[#00EA64]">
-                Next Up on Campus
-              </p>
-              {nextEvent ? (
-                <>
-                  <h3 className="font-mono text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mt-2">
-                    {nextEvent.title}
-                  </h3>
-                  <p className="text-xs font-mono text-slate-500 dark:text-slate-400 mt-2">
-                    {new Date(nextEvent.dateISO).toLocaleDateString('en-IN', {
-                      weekday: 'short',
-                      day: 'numeric',
-                      month: 'short',
-                      year: 'numeric',
-                    })}{' '}
-                    · {nextEvent.venue} · {nextEvent.membersOnly ? 'Members Only' : 'Open to All'}
-                  </p>
-                  <p className="text-sm text-slate-600 dark:text-slate-300 mt-4 leading-relaxed">
-                    {nextEvent.description}
-                  </p>
-                </>
-              ) : (
-                <p className="text-sm text-slate-500 mt-3">
-                  New contests and workshops are being scheduled. Check back soon.
-                </p>
-              )}
-            </div>
-            <div className="mt-6 pt-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4">
-              <span className="text-xs text-slate-500 dark:text-slate-400">
-                {upcomingEvents.length} upcoming event{upcomingEvents.length === 1 ? '' : 's'} scheduled
-              </span>
-              <Link
-                to="/events"
-                className="px-4 py-2 rounded-md text-xs font-semibold bg-[#00EA64] text-[#0B0F14] hover:bg-[#00d35a] transition-colors whitespace-nowrap shrink-0"
-              >
-                View All Events
-              </Link>
-            </div>
+      <section className="bg-white dark:bg-[#0E141C]">
+        <div className="layout-container section-band grid grid-cols-1 lg:grid-cols-12 grid-gutter">
+          {/* Next Event Live Countdown Card */}
+          <div className="lg:col-span-7 flex min-w-0">
+            <UpcomingEventsTicker />
           </div>
 
           {/* Top 3 Leaderboard Snapshot */}
-          <div className="lg:col-span-5 p-6 sm:p-8 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#121821] flex flex-col justify-between">
+          <div className="interactive-card lg:col-span-5 min-w-0 card-pad-lg rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#121821] flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between gap-2">
                 <p className="font-mono text-xs text-[#009942] dark:text-[#00EA64]">
@@ -363,7 +319,7 @@ export const HomePage: React.FC = () => {
                 </p>
                 <Link
                   to="/leaderboard"
-                  className="text-xs font-mono text-slate-500 hover:text-slate-900 dark:hover:text-white"
+                  className="interactive-transition text-xs font-mono text-slate-500 hover:text-slate-900 dark:hover:text-white"
                 >
                   Full table →
                 </Link>
@@ -377,7 +333,7 @@ export const HomePage: React.FC = () => {
                   No leaderboard standings published yet.
                 </p>
               ) : (
-                <div className="mt-5 divide-y divide-slate-200 dark:divide-slate-800">
+                <div className="mt-stack-sm divide-y divide-slate-200 dark:divide-slate-800">
                   {topThree.map((entry, idx) => (
                     <div key={entry.id} className="py-3 flex items-center justify-between gap-3">
                       <div className="flex items-center gap-3 min-w-0">
@@ -410,12 +366,16 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
+      <SectionDivider spacing="compact" />
+
       {/* Weekly Member Spotlight */}
       <MemberSpotlight />
 
+      <SectionDivider spacing="compact" />
+
       {/* Bottom CTA Band */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-20">
-        <div className="p-8 sm:p-12 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+      <section className="layout-container section-band">
+        <div className="interactive-card card-pad-lg rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] flex flex-col lg:flex-row lg:items-center justify-between grid-gutter">
           <div className="space-y-2 max-w-2xl">
             <h2 className="font-mono text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
               Ready to represent Paavai on the HackerRank leaderboard?
@@ -429,7 +389,7 @@ export const HomePage: React.FC = () => {
           <div className="flex flex-wrap items-center gap-3 shrink-0">
             <Link
               to={!currentUser && siteSettings.applicationsOpen ? '/join' : '/events'}
-              className="px-6 py-3 rounded-lg text-sm font-semibold bg-[#00EA64] text-[#0B0F14] hover:bg-[#00d35a] transition-colors whitespace-nowrap shrink-0"
+              className="interactive-transition w-full min-[420px]:w-auto h-11 px-6 rounded-lg text-sm font-semibold border border-transparent bg-[#00EA64] text-[#0B0F14] hover:bg-[#00d35a] inline-flex items-center justify-center whitespace-nowrap shrink-0"
             >
               {!currentUser && siteSettings.applicationsOpen
                 ? 'Submit Join Request'
@@ -437,7 +397,7 @@ export const HomePage: React.FC = () => {
             </Link>
             <Link
               to="/contact"
-              className="px-5 py-3 rounded-lg text-sm font-medium border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:border-[#00EA64] transition-colors whitespace-nowrap shrink-0"
+              className="interactive-transition w-full min-[420px]:w-auto h-11 px-6 rounded-lg text-sm font-medium border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:border-[#00EA64] inline-flex items-center justify-center whitespace-nowrap shrink-0"
             >
               Read FAQ
             </Link>

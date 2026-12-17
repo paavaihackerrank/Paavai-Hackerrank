@@ -40,7 +40,7 @@ export const ContactFaqPage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-14 space-y-16">
+    <div className="page-shell">
       <PageSeo
         title="FAQ & Contact"
         description={`Answers about joining HackerRank Campus Crew, email verification whitelisting, contests, and contacting chapter coordinators at ${siteSettings.collegeName}.`}
@@ -72,9 +72,9 @@ export const ContactFaqPage: React.FC = () => {
         </p>
       </header>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+      <div className="grid grid-cols-1 lg:grid-cols-12 grid-gutter">
         {/* FAQ Accordion */}
-        <section aria-labelledby="faq-heading" className="lg:col-span-7 space-y-4">
+        <section aria-labelledby="faq-heading" className="lg:col-span-7 min-w-0 space-y-4">
           <h2 id="faq-heading" className="font-mono text-lg font-bold text-slate-900 dark:text-white">
             Frequently Asked Questions
           </h2>
@@ -82,12 +82,12 @@ export const ContactFaqPage: React.FC = () => {
             {FAQ_ITEMS.map((item) => {
               const isOpen = openId === item.id;
               return (
-                <div key={item.id} className="p-5">
+                <div key={item.id} className="card-pad">
                   <button
                     type="button"
                     aria-expanded={isOpen}
                     onClick={() => setOpenId(isOpen ? null : item.id)}
-                    className="w-full flex items-center justify-between gap-4 text-left"
+                    className="w-full min-h-[44px] flex items-center justify-between gap-4 text-left"
                   >
                     <span className="font-mono text-sm font-semibold text-slate-900 dark:text-white">
                       {item.question}
@@ -110,14 +110,14 @@ export const ContactFaqPage: React.FC = () => {
         </section>
 
         {/* Contact Form & Chapter Details */}
-        <section aria-labelledby="contact-heading" className="lg:col-span-5 space-y-6">
-          <div className="p-6 sm:p-8 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] space-y-5">
-            <h2
-              id="contact-heading"
-              className="font-mono text-lg font-bold text-slate-900 dark:text-white"
-            >
-              Contact the Crew
-            </h2>
+        <section aria-labelledby="contact-heading" className="lg:col-span-5 min-w-0 space-y-4">
+          <h2
+            id="contact-heading"
+            className="font-mono text-lg font-bold text-slate-900 dark:text-white"
+          >
+            Contact the Crew
+          </h2>
+          <div className="card-pad-lg rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] stack-y-sm">
             <form onSubmit={handleContact} noValidate className="space-y-4">
               {error && <p className="text-xs text-red-500 font-medium">{error}</p>}
               <div>
@@ -166,16 +166,16 @@ export const ContactFaqPage: React.FC = () => {
             </form>
           </div>
 
-          <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] space-y-3 text-sm text-slate-600 dark:text-slate-300">
-            <div className="flex items-start gap-3">
+          <div className="card-pad rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] space-y-3 text-sm text-slate-600 dark:text-slate-300">
+            <div className="flex items-start gap-3 min-w-0">
               <MapPin className="w-4 h-4 text-[#009942] dark:text-[#00EA64] shrink-0 mt-1" />
-              <span>
+              <span className="min-w-0 break-words">
                 {siteSettings.collegeName}, {siteSettings.campusLocation}
               </span>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 min-w-0">
               <Mail className="w-4 h-4 text-[#009942] dark:text-[#00EA64] shrink-0" />
-              <span className="font-mono text-xs">{siteSettings.contactEmail}</span>
+              <span className="font-mono text-xs break-all">{siteSettings.contactEmail}</span>
             </div>
           </div>
         </section>

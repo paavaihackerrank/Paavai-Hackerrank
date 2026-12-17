@@ -1,0 +1,3 @@
+# Netlify SPA fallback rewrite: allow browser refreshes on any client-side route
+# Existing static assets (e.g., /assets/*, /robots.txt, /sitemap.xml) are served first.
+/*    /index.html   200

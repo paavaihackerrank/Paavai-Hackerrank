@@ -21,6 +21,7 @@ import {
 import { EventCheckIn, EventCheckInCode, isOnlineEvent } from '../config/rbacAndData';
 import { useApp } from '../context/AppContext';
 import { printEventNaacReport } from '../lib/eventReportPrint';
+import { SkeletonLoader } from './SkeletonLoader';
 
 interface BarcodeDetectorLike {
   detect: (source: ImageBitmapSource) => Promise<Array<{ rawValue?: string }>>;
@@ -398,11 +399,11 @@ export const EventCheckInQRGenerator: React.FC = () => {
         )}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <div className="grid grid-cols-1 xl:grid-cols-12 grid-gutter">
         {/* Left Column: Crew Gate Scanner OR Event Session QR Generator */}
-        <div className="lg:col-span-5 space-y-6">
+        <div className="xl:col-span-5 stack-y-sm">
           {panelMode === 'gate_scanner' ? (
-            <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] space-y-5">
+            <div className="card-pad rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] stack-y-sm">
               <div className="space-y-1">
                 <p className="font-mono text-xs font-semibold text-[#009942] dark:text-[#00EA64]">
                   Authenticated Crew Gate Check-In
@@ -558,7 +559,7 @@ export const EventCheckInQRGenerator: React.FC = () => {
                   </div>
                   <p className="text-xs opacity-90">{scanOutcome.message}</p>
                   {scanOutcome.checkIn && (
-                    <div className="pt-2 mt-1 border-t border-current/15 grid grid-cols-2 gap-1.5 text-xs">
+                    <div className="pt-2 mt-1 border-t border-current/15 grid grid-cols-1 md:grid-cols-2 grid-gutter text-xs">
                       <div>
                         <span className="block font-mono text-[10px] opacity-65">Student</span>
                         <span className="font-semibold">{scanOutcome.checkIn.userName}</span>
@@ -588,7 +589,7 @@ export const EventCheckInQRGenerator: React.FC = () => {
             <>
               <form
                 onSubmit={handleGenerate}
-                className="p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] space-y-4"
+                className="card-pad rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] space-y-4"
               >
                 <div className="space-y-1">
                   <p className="font-mono text-xs font-semibold text-[#009942] dark:text-[#00EA64]">
@@ -655,7 +656,7 @@ export const EventCheckInQRGenerator: React.FC = () => {
 
               {/* Active QR Pass Card */}
               {activeCodeDoc ? (
-                <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] space-y-5">
+                <div className="card-pad rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] stack-y-sm">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0 space-y-1">
                       <p className="font-mono text-xs text-slate-500 dark:text-slate-400">
@@ -679,7 +680,7 @@ export const EventCheckInQRGenerator: React.FC = () => {
                     </span>
                   </div>
 
-                  <div className="flex flex-col items-center justify-center p-5 rounded-xl bg-white border border-slate-200">
+                  <div className="flex flex-col items-center justify-center card-pad rounded-xl bg-white border border-slate-200">
                     {qrDataUrl ? (
                       <img
                         src={qrDataUrl}
@@ -687,16 +688,18 @@ export const EventCheckInQRGenerator: React.FC = () => {
                         className="w-56 h-56 object-contain"
                       />
                     ) : (
-                      <div className="w-56 h-56 flex items-center justify-center text-xs font-mono text-slate-500">
-                        Rendering QR...
-                      </div>
+                      <SkeletonLoader
+                        variant="qr"
+                        className="w-56 h-56"
+                        label="Rendering event check-in QR..."
+                      />
                     )}
                     <p className="mt-3 font-mono text-sm font-bold tracking-wider text-slate-900 tabular-nums">
                       {activeCodeDoc.code}
                     </p>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2.5">
+                  <div className="grid grid-cols-1 md:grid-cols-2 grid-gutter">
                     <button
                       type="button"
                       onClick={() => handleCopy('code', activeCodeDoc.code)}
@@ -786,7 +789,7 @@ export const EventCheckInQRGenerator: React.FC = () => {
                   </div>
                 </div>
               ) : (
-                <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] text-center space-y-2">
+                <div className="card-pad rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] text-center space-y-2">
                   <QrCode className="w-8 h-8 text-slate-400 mx-auto" aria-hidden="true" />
                   <p className="font-mono text-sm font-semibold text-slate-800 dark:text-slate-200">
                     No Check-In QR Codes Yet
@@ -802,10 +805,10 @@ export const EventCheckInQRGenerator: React.FC = () => {
         </div>
 
         {/* Right Column: Live Firestore Attendee Check-Ins + (in Session QR mode) Generated Codes */}
-        <div className="lg:col-span-7 space-y-6">
+        <div className="xl:col-span-7 stack-y-sm">
           {panelMode === 'session_qr' && (
             <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] overflow-hidden">
-              <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+              <div className="card-px py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
                 <div>
                   <h3 className="font-mono text-sm font-bold text-slate-900 dark:text-white">
                     Generated Check-In Codes ({checkInCodes.length})
@@ -817,7 +820,7 @@ export const EventCheckInQRGenerator: React.FC = () => {
               </div>
 
               {checkInCodes.length === 0 ? (
-                <p className="p-6 text-xs text-slate-500 dark:text-slate-400">
+                <p className="card-pad text-xs text-slate-500 dark:text-slate-400">
                   No check-in QR sessions created yet.
                 </p>
               ) : (

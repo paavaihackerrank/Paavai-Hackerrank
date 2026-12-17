@@ -71,7 +71,7 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-lg mx-auto px-4 sm:px-6 py-14 space-y-5">
+    <div className="max-w-lg mx-auto px-[var(--space-container-x)] space-section-y stack-y-sm">
       <PageSeo
         title={resetMode ? 'Account Recovery' : 'Sign In'}
         description="Sign in to your HackerRank Campus Crew – Paavai Engineering College student account."
@@ -119,7 +119,7 @@ export const LoginPage: React.FC = () => {
         </div>
       )}
 
-      <div className="p-6 sm:p-8 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] space-y-6">
+      <div className="card-pad-lg rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] stack-y-sm">
         <div className="space-y-1.5">
           <p className="font-mono text-xs font-semibold text-[#009942] dark:text-[#00EA64]">
             Firebase Authentication · Paavai Chapter
@@ -285,7 +285,7 @@ export const SignUpPage: React.FC = () => {
 
   if (needsEmailVerification && unverifiedEmail) {
     return (
-      <div className="max-w-xl mx-auto px-4 sm:px-6 py-16 space-y-6">
+      <div className="max-w-xl mx-auto px-[var(--space-container-x)] space-section-y stack-y-sm">
         <NotificationBanner
           user={firebaseUser}
           onVerified={(path) => navigate(safeRedirect || path, { replace: true })}
@@ -365,13 +365,13 @@ export const SignUpPage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-lg mx-auto px-4 sm:px-6 py-14">
+    <div className="max-w-lg mx-auto px-[var(--space-container-x)] space-section-y">
       <PageSeo
         title="Create Student Member Account"
         description="Register with HackerRank Campus Crew at Paavai Engineering College for DSA tracks, coding contests, and member dashboard access."
         noIndex
       />
-      <div className="p-6 sm:p-8 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] space-y-6">
+      <div className="card-pad-lg rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] stack-y-sm">
         <div className="space-y-1.5">
           <p className="font-mono text-xs font-semibold text-[#009942] dark:text-[#00EA64]">
             Student Registration · Instant Access After Email Verification
@@ -407,7 +407,7 @@ export const SignUpPage: React.FC = () => {
         )}
 
         <form onSubmit={handleSubmit} noValidate className="space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div className="grid grid-cols-1 md:grid-cols-2 grid-gutter">
             <div>
               <label htmlFor="su-name" className="block text-xs font-mono text-slate-600 dark:text-slate-300 mb-1">
                 Full Name *
@@ -435,7 +435,7 @@ export const SignUpPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div className="grid grid-cols-1 md:grid-cols-2 grid-gutter">
             <div>
               <label htmlFor="su-dept" className="block text-xs font-mono text-slate-600 dark:text-slate-300 mb-1">
                 Department
@@ -472,7 +472,7 @@ export const SignUpPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div className="grid grid-cols-1 md:grid-cols-2 grid-gutter">
             <div>
               <label htmlFor="su-email" className="block text-xs font-mono text-slate-600 dark:text-slate-300 mb-1">
                 Personal Email *
@@ -508,7 +508,7 @@ export const SignUpPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div className="grid grid-cols-1 md:grid-cols-2 grid-gutter">
             <div>
               <label htmlFor="su-college-email" className="block text-xs font-mono text-slate-600 dark:text-slate-300 mb-1">
                 College Email ID * (Unique)
@@ -546,13 +546,13 @@ export const SignUpPage: React.FC = () => {
                 Profile Image Link — Google Drive or Direct URL (optional)
               </label>
               {form.photoUrl.trim() && photoValidation.valid && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-mono bg-[#00EA64]/15 text-[#009942] dark:text-[#00EA64]">
+                <span className="inline-flex items-center gap-1 text-[11px] font-mono text-[#009942] dark:text-[#00EA64]">
                   <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
                   <span>{photoValidation.isDrive ? 'Drive Link Ready' : 'Image URL Ready'}</span>
                 </span>
               )}
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 min-w-0">
               <MemberAvatar
                 name={form.name || 'Member'}
                 photoUrl={form.photoUrl}
@@ -567,7 +567,7 @@ export const SignUpPage: React.FC = () => {
                 value={form.photoUrl}
                 onChange={(e) => setForm({ ...form, photoUrl: e.target.value })}
                 placeholder="https://drive.google.com/file/d/.../view"
-                className="flex-1 h-10 px-3 rounded-lg text-sm font-mono bg-slate-50 dark:bg-[#0B0F14] border border-slate-300 dark:border-slate-700"
+                className="flex-1 min-w-0 h-10 px-3 rounded-lg text-sm font-mono bg-slate-50 dark:bg-[#0B0F14] border border-slate-300 dark:border-slate-700"
               />
             </div>
             <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
@@ -579,7 +579,7 @@ export const SignUpPage: React.FC = () => {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div className="grid grid-cols-1 md:grid-cols-2 grid-gutter">
             <div>
               <label htmlFor="su-pw" className="block text-xs font-mono text-slate-600 dark:text-slate-300 mb-1">
                 Password *

@@ -94,7 +94,7 @@ export const AttendeeFilterBar: React.FC<AttendeeFilterBarProps> = ({
         <div
           role="group"
           aria-label="Filter attendees by check-in status"
-          className="inline-flex items-center gap-1 p-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B0F14] self-start md:self-auto shrink-0"
+          className="inline-flex max-w-full overflow-x-auto items-center gap-1 p-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B0F14] self-start md:self-auto shrink-0"
         >
           {statusTabs.map((tab) => {
             const isActive = statusFilter === tab.key;
@@ -129,7 +129,7 @@ export const AttendeeFilterBar: React.FC<AttendeeFilterBarProps> = ({
             aria-label="Filter registrants by department"
             value={departmentFilter}
             onChange={(e) => onDepartmentFilterChange(e.target.value)}
-            className="h-9 px-2.5 rounded-lg text-xs font-mono bg-slate-50 dark:bg-[#0B0F14] border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-[#00EA64]"
+            className="h-9 px-2.5 w-full sm:w-auto max-w-full rounded-lg text-xs font-mono bg-slate-50 dark:bg-[#0B0F14] border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-[#00EA64]"
           >
             <option value="all">All Departments ({totalCount})</option>
             {departments.map((dept) => (
@@ -143,7 +143,7 @@ export const AttendeeFilterBar: React.FC<AttendeeFilterBarProps> = ({
             aria-label="Filter registrants by academic year"
             value={yearFilter}
             onChange={(e) => onYearFilterChange(e.target.value)}
-            className="h-9 px-2.5 rounded-lg text-xs font-mono bg-slate-50 dark:bg-[#0B0F14] border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-[#00EA64]"
+            className="h-9 px-2.5 w-full sm:w-auto max-w-full rounded-lg text-xs font-mono bg-slate-50 dark:bg-[#0B0F14] border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-[#00EA64]"
           >
             <option value="all">All Years</option>
             {years.map((yr) => (
@@ -153,7 +153,7 @@ export const AttendeeFilterBar: React.FC<AttendeeFilterBarProps> = ({
             ))}
           </select>
 
-          <div className="inline-flex items-center gap-1.5">
+          <div className="inline-flex items-center gap-1.5 w-full sm:w-auto max-w-full">
             <ArrowUpDown
               className="w-3.5 h-3.5 text-slate-400 shrink-0 hidden sm:inline"
               aria-hidden="true"
@@ -162,7 +162,7 @@ export const AttendeeFilterBar: React.FC<AttendeeFilterBarProps> = ({
               aria-label="Sort event registrants"
               value={sortBy}
               onChange={(e) => onSortByChange(e.target.value as AttendeeSortOption)}
-              className="h-9 px-2.5 rounded-lg text-xs font-mono bg-slate-50 dark:bg-[#0B0F14] border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-[#00EA64]"
+              className="h-9 px-2.5 w-full sm:w-auto max-w-full rounded-lg text-xs font-mono bg-slate-50 dark:bg-[#0B0F14] border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-[#00EA64]"
             >
               <option value="newest">Sort: Newest RSVP</option>
               <option value="name_asc">Sort: Name (A–Z)</option>

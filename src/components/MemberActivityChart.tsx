@@ -14,12 +14,14 @@ import {
 } from 'recharts';
 import { CodingActivity, LearningResource } from '../config/rbacAndData';
 import { useApp } from '../context/AppContext';
+import { SkeletonLoader } from './SkeletonLoader';
 
 interface MemberActivityChartProps {
   resources: LearningResource[];
   completedResourceIds: string[];
   codingActivities: CodingActivity[];
   joinedAt?: string;
+  loading?: boolean;
 }
 
 type RangeDays = 14 | 30 | 90;
@@ -51,8 +53,9 @@ export const MemberActivityChart: React.FC<MemberActivityChartProps> = ({
   completedResourceIds,
   codingActivities,
   joinedAt,
+  loading = false,
 }) => {
-  const { theme } = useApp();
+  const { authReady, theme } = useApp();
   const [rangeDays, setRangeDays] = useState<RangeDays>(30);
   const [chartMode, setChartMode] = useState<ChartMode>('cumulative');
 
@@ -153,10 +156,14 @@ export const MemberActivityChart: React.FC<MemberActivityChartProps> = ({
   const accentColor = isDark ? '#00EA64' : '#009942';
   const secondaryColor = isDark ? '#38bdf8' : '#0284c7';
 
+  if (loading || !authReady) {
+    return <SkeletonLoader variant="widget" label="Loading learning activity chart..." />;
+  }
+
   return (
     <section
       aria-labelledby="member-activity-heading"
-      className="p-6 sm:p-8 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] space-y-6"
+      className="min-w-0 card-pad-lg rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] stack-y-sm"
     >
       {/* Header & Controls */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
@@ -235,7 +242,7 @@ export const MemberActivityChart: React.FC<MemberActivityChartProps> = ({
       </div>
 
       {/* Summary KPI Row */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pb-2">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 grid-gutter pb-2">
         <div>
           <p className="text-xs font-mono text-slate-500 dark:text-slate-400">
             DSA Modules Completed
@@ -264,7 +271,7 @@ export const MemberActivityChart: React.FC<MemberActivityChartProps> = ({
 
       {/* Recharts Visualization or Actionable Empty State */}
       {!hasAnyActivity ? (
-        <div className="p-6 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-[#0B0F14] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="card-pad rounded-lg border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-[#0B0F14] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <p className="text-sm font-medium text-slate-900 dark:text-white">
               Your learning trend chart will populate as you complete modules
@@ -283,7 +290,7 @@ export const MemberActivityChart: React.FC<MemberActivityChartProps> = ({
           </Link>
         </div>
       ) : (
-        <div className="w-full h-[260px]" aria-label="DSA roadmap module completion chart">
+        <div className="w-full h-[260px] min-w-0" aria-label="DSA roadmap module completion chart">
           <ResponsiveContainer width="100%" height="100%">
             {chartMode === 'cumulative' ? (
               <AreaChart

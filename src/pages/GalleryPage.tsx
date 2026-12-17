@@ -70,7 +70,7 @@ export const GalleryPage: React.FC = () => {
   const activePhoto = lightboxIdx !== null ? filtered[lightboxIdx] : null;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-14 space-y-10">
+    <div className="page-shell">
       <PageSeo
         title="Event Gallery"
         description={`Browse ${gallery.length} campus highlights from HackerRank Campus Crew hackathons, DSA workshops, and award ceremonies at Paavai Engineering College.`}
@@ -78,7 +78,7 @@ export const GalleryPage: React.FC = () => {
         image={gallery[0]?.imageUrl || CHAPTER_IMAGES.hackathonArena}
         keywords={['Hackathon Photos', 'Paavai Gallery', 'Coding Workshops']}
       />
-      <header className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+      <header className="flex flex-col md:flex-row md:items-end justify-between grid-gutter">
         <div className="space-y-3 max-w-2xl">
           <p className="font-mono text-xs font-semibold text-[#009942] dark:text-[#00EA64]">
             Campus Moments · Workshops & Contests
@@ -92,9 +92,9 @@ export const GalleryPage: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3 max-w-full">
           {/* Category Filter */}
-          <div className="flex items-center gap-1 p-1 rounded-lg bg-slate-200/70 dark:bg-[#121821] border border-slate-200 dark:border-slate-800">
+          <div className="h-9 flex items-center gap-1 p-1 rounded-lg bg-slate-200/70 dark:bg-[#121821] border border-slate-200 dark:border-slate-800 overflow-x-auto max-w-full">
             {(['All', 'Hackathon', 'Workshop', 'Awards', 'Community'] as const).map((cat) => (
               <button
                 key={cat}
@@ -103,7 +103,7 @@ export const GalleryPage: React.FC = () => {
                   setCategory(cat);
                   setLightboxIdx(null);
                 }}
-                className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                className={`h-7 px-3 rounded-md text-xs font-medium inline-flex items-center transition-colors whitespace-nowrap shrink-0 ${
                   category === cat
                     ? 'bg-white dark:bg-[#1B2432] text-slate-900 dark:text-white shadow-sm'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -119,7 +119,7 @@ export const GalleryPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setUploadOpen(true)}
-              className="h-9 px-4 rounded-lg text-xs font-semibold bg-[#00EA64] text-[#0B0F14] hover:bg-[#00d35a] transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+              className="h-9 px-4 rounded-lg text-xs font-semibold border border-transparent bg-[#00EA64] text-[#0B0F14] hover:bg-[#00d35a] transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
             >
               <Plus className="w-4 h-4" aria-hidden="true" />
               <span>Upload Photo</span>
@@ -130,7 +130,7 @@ export const GalleryPage: React.FC = () => {
 
       {/* Gallery Grid */}
       {filtered.length === 0 ? (
-        <div className="p-12 text-center rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821]">
+        <div className="card-pad-lg space-section-y-sm text-center rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821]">
           <p className="font-mono text-sm text-slate-600 dark:text-slate-400">
             {gallery.length === 0
               ? 'No event photos have been uploaded yet.'
@@ -138,7 +138,7 @@ export const GalleryPage: React.FC = () => {
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 grid-gutter">
           {filtered.map((photo, idx) => (
             <article
               key={photo.id}
@@ -156,7 +156,7 @@ export const GalleryPage: React.FC = () => {
                   fallbackTitle={photo.title}
                 />
               </button>
-              <div className="p-5 flex-1 flex flex-col justify-between gap-3">
+              <div className="card-pad flex-1 flex flex-col justify-between gap-3">
                 <div>
                   <p className="font-mono text-xs text-slate-500 dark:text-slate-400">
                     {photo.category} · {photo.date}
@@ -164,12 +164,12 @@ export const GalleryPage: React.FC = () => {
                   <h2 className="font-mono text-base font-bold text-slate-900 dark:text-white mt-1">
                     {photo.title}
                   </h2>
-                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">
+                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed line-clamp-3">
                     {photo.caption}
                   </p>
                 </div>
-                <div className="pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-                  <span>Uploaded by {photo.uploadedBy}</span>
+                <div className="pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+                  <span className="truncate">Uploaded by {photo.uploadedBy}</span>
                   {can('canDeleteGallery') && (
                     <button
                       type="button"
@@ -193,14 +193,14 @@ export const GalleryPage: React.FC = () => {
           role="dialog"
           aria-modal="true"
           aria-label={activePhoto.title}
-          className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4 sm:p-8"
+          className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center card-pad"
           onClick={() => setLightboxIdx(null)}
         >
           <div
             className="max-w-4xl w-full bg-[#0F151D] border border-slate-800 rounded-xl overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-800 text-slate-200">
+            <div className="flex items-center justify-between card-px py-3.5 border-b border-slate-800 text-slate-200">
               <div className="min-w-0">
                 <p className="font-mono text-sm font-semibold truncate">{activePhoto.title}</p>
                 <p className="text-xs text-slate-400">
@@ -245,7 +245,7 @@ export const GalleryPage: React.FC = () => {
                 </>
               )}
             </div>
-            <div className="px-5 py-4 text-sm text-slate-300">{activePhoto.caption}</div>
+            <div className="card-px py-4 text-sm text-slate-300">{activePhoto.caption}</div>
           </div>
         </div>
       )}
@@ -260,7 +260,7 @@ export const GalleryPage: React.FC = () => {
           onClick={() => setUploadOpen(false)}
         >
           <div
-            className="max-w-lg w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] p-6 space-y-5"
+            className="max-w-lg w-full max-h-[90dvh] overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] card-pad stack-y-sm"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
@@ -378,13 +378,13 @@ export const GalleryPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setUploadOpen(false)}
-                  className="px-4 py-2 rounded-lg text-xs font-medium border border-slate-300 dark:border-slate-700"
+                  className="h-9 px-4 rounded-lg text-xs font-medium border border-slate-300 dark:border-slate-700 inline-flex items-center justify-center"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-lg text-xs font-semibold bg-[#00EA64] text-[#0B0F14] hover:bg-[#00d35a]"
+                  className="h-9 px-4 rounded-lg text-xs font-semibold border border-transparent bg-[#00EA64] text-[#0B0F14] hover:bg-[#00d35a] inline-flex items-center justify-center"
                 >
                   Publish Photo
                 </button>

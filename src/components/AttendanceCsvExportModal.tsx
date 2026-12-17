@@ -30,11 +30,16 @@ export const AttendanceCsvExportModal: React.FC<AttendanceCsvExportModalProps> =
 
   useEffect(() => {
     if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
   }, [open, onClose]);
 
   const sortedEvents = useMemo(
@@ -109,9 +114,9 @@ export const AttendanceCsvExportModal: React.FC<AttendanceCsvExportModalProps> =
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-xl rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] shadow-2xl overflow-hidden">
+      <div className="w-full max-w-xl max-h-[90dvh] flex flex-col rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] shadow-2xl overflow-hidden">
         {/* Modal Header */}
-        <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-start justify-between gap-4">
+        <div className="px-4 sm:px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-start justify-between gap-3 shrink-0">
           <div className="space-y-1 min-w-0">
             <p className="font-mono text-xs font-semibold text-[#009942] dark:text-[#00EA64] inline-flex items-center gap-1.5">
               <FileSpreadsheet className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -119,7 +124,7 @@ export const AttendanceCsvExportModal: React.FC<AttendanceCsvExportModalProps> =
             </p>
             <h2
               id="attendance-csv-export-title"
-              className="font-mono text-lg font-bold text-slate-900 dark:text-white"
+              className="font-mono text-base sm:text-lg font-bold text-slate-900 dark:text-white"
             >
               Export Event Attendance Data
             </h2>
@@ -135,7 +140,7 @@ export const AttendanceCsvExportModal: React.FC<AttendanceCsvExportModalProps> =
         </div>
 
         {/* Modal Body */}
-        <div className="p-6 space-y-5">
+        <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-6 space-y-5">
           {/* Event Scope Selector */}
           <div className="space-y-1.5">
             <label
@@ -179,7 +184,7 @@ export const AttendanceCsvExportModal: React.FC<AttendanceCsvExportModalProps> =
             <div
               role="group"
               aria-label="Attendance CSV format"
-              className="grid grid-cols-1 sm:grid-cols-2 gap-2 p-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B0F14]"
+              className="grid grid-cols-1 md:grid-cols-2 grid-gutter-sm p-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B0F14]"
             >
               <button
                 type="button"
@@ -215,20 +220,20 @@ export const AttendanceCsvExportModal: React.FC<AttendanceCsvExportModalProps> =
 
           {/* Live Export Summary */}
           <div className="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
-            <div className="grid grid-cols-3 divide-x divide-slate-200 dark:divide-slate-800 font-mono tabular-nums">
-              <div className="pr-3">
+            <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-slate-200 dark:divide-slate-800 font-mono tabular-nums">
+              <div className="py-2 md:py-0 md:pr-3">
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">Total Rows</p>
                 <p className="mt-0.5 text-xl font-bold text-slate-900 dark:text-white">
                   {preview.totalRows.toLocaleString()}
                 </p>
               </div>
-              <div className="px-3">
+              <div className="py-2 md:py-0 md:px-3">
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">Present</p>
                 <p className="mt-0.5 text-xl font-bold text-[#009942] dark:text-[#00EA64]">
                   {preview.presentCount.toLocaleString()}
                 </p>
               </div>
-              <div className="pl-3">
+              <div className="py-2 md:py-0 md:pl-3">
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">Absent</p>
                 <p className="mt-0.5 text-xl font-bold text-slate-700 dark:text-slate-300">
                   {preview.absentCount.toLocaleString()}
@@ -249,7 +254,7 @@ export const AttendanceCsvExportModal: React.FC<AttendanceCsvExportModalProps> =
         </div>
 
         {/* Modal Footer */}
-        <div className="px-6 py-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0E141C] flex flex-wrap items-center justify-end gap-2.5">
+        <div className="px-4 sm:px-6 py-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0E141C] flex flex-wrap items-center justify-end gap-2.5 shrink-0">
           <button
             type="button"
             onClick={onClose}

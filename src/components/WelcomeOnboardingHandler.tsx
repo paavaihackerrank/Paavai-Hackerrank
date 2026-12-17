@@ -146,6 +146,20 @@ export const WelcomeOnboardingHandler: React.FC = () => {
     navigate,
   ]);
 
+  useEffect(() => {
+    if (!modal.open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setModal({ open: false });
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [modal.open]);
+
   if (!modal.open) return null;
 
   const resolvedRole = modal.role || (currentRole !== 'outsider' ? currentRole : undefined);
@@ -165,9 +179,12 @@ export const WelcomeOnboardingHandler: React.FC = () => {
       role="dialog"
       aria-modal="true"
       aria-labelledby="welcome-verified-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) setModal({ open: false });
+      }}
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs"
     >
-      <div className="relative w-full max-w-md rounded-2xl border border-[#00EA64]/40 bg-white dark:bg-[#121821] shadow-2xl p-6 sm:p-7 space-y-5">
+      <div className="relative w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl border border-[#00EA64]/40 bg-white dark:bg-[#121821] shadow-2xl p-5 sm:p-7 space-y-5">
         <button
           type="button"
           onClick={() => setModal({ open: false })}
@@ -215,17 +232,17 @@ export const WelcomeOnboardingHandler: React.FC = () => {
           </div>
         ) : (
           <div className="space-y-5">
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 pr-8">
               <div className="w-12 h-12 rounded-xl bg-[#00EA64]/15 border border-[#00EA64]/40 flex items-center justify-center text-[#009942] dark:text-[#00EA64] shrink-0">
                 <Sparkles className="w-6 h-6" aria-hidden="true" />
               </div>
-              <div>
+              <div className="min-w-0">
                 <p className="font-mono text-xs font-semibold uppercase tracking-wide text-[#009942] dark:text-[#00EA64]">
                   Email Verified · Account Active
                 </p>
                 <h2
                   id="welcome-verified-title"
-                  className="font-mono text-xl sm:text-2xl font-bold text-slate-900 dark:text-white"
+                  className="font-mono text-lg sm:text-2xl font-bold text-slate-900 dark:text-white break-words"
                 >
                   Welcome, {displayName}!
                 </h2>

@@ -50,7 +50,7 @@ export const TeamPage: React.FC = () => {
     currentUser?.role === 'lead' || currentUser?.role === 'crew';
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-14 space-y-14">
+    <div className="page-shell">
       <PageSeo
         title={queryFilter ? `Campus Crew matching "${queryFilter}"` : 'Meet the Campus Crew'}
         description={`Meet the ${leads.length + crewMembers.length} Campus Lead and Campus Crew mentors leading competitive programming at Paavai Engineering College.`}
@@ -117,7 +117,7 @@ export const TeamPage: React.FC = () => {
       )}
 
       {queryFilter && visibleMembers.length === 0 ? (
-        <div className="p-10 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] text-center space-y-2">
+        <div className="card-pad-lg space-section-y-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] text-center space-y-2">
           <Users className="w-7 h-7 text-slate-400 mx-auto" aria-hidden="true" />
           <p className="font-mono text-sm font-semibold text-slate-900 dark:text-white">
             No matching Campus Lead or Crew members found
@@ -137,7 +137,7 @@ export const TeamPage: React.FC = () => {
               01. Campus Lead{leads.length === 1 ? '' : 's'} ({leads.length})
             </h2>
             {leads.length === 0 ? (
-              <p className="p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] text-sm text-slate-500 dark:text-slate-400">
+              <p className="card-pad rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] text-sm text-slate-500 dark:text-slate-400">
                 No Campus Lead profile published yet. Once the Campus Lead signs in, their live
                 profile and photo appear here automatically for all visitors.
               </p>
@@ -148,9 +148,9 @@ export const TeamPage: React.FC = () => {
                     key={lead.id}
                     to={`/members/${encodeURIComponent(lead.uid || lead.id)}`}
                     aria-label={`View profile of ${lead.name}, ${lead.designation}`}
-                    className="group block p-6 sm:p-8 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] hover:border-[#00EA64]/60 hover:-translate-y-0.5 hover:shadow-lg transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00EA64]"
+                    className="group block card-pad-lg rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] hover:border-[#00EA64]/60 hover:-translate-y-0.5 hover:shadow-lg transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00EA64]"
                   >
-                    <article className="flex flex-col md:flex-row md:items-center gap-6">
+                    <article className="flex flex-col md:flex-row items-start md:items-center grid-gutter">
                       <MemberAvatar
                         name={lead.name}
                         photoUrl={lead.photoUrl}
@@ -158,10 +158,10 @@ export const TeamPage: React.FC = () => {
                         sizeClass="w-20 h-20 sm:w-24 sm:h-24"
                         textClass="text-2xl"
                       />
-                      <div className="flex-1 space-y-2.5 min-w-0">
-                        <div className="inline-flex items-center gap-1.5 text-xs font-mono text-[#009942] dark:text-[#00EA64]">
-                          <ShieldCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                          <span>
+                      <div className="flex-1 space-y-2.5 min-w-0 w-full">
+                        <div className="flex items-start gap-1.5 text-xs font-mono text-[#009942] dark:text-[#00EA64]">
+                          <ShieldCheck className="w-3.5 h-3.5 shrink-0 mt-0.5" aria-hidden="true" />
+                          <span className="min-w-0 leading-relaxed">
                             {lead.designation} · {lead.department} · {lead.year}
                           </span>
                         </div>
@@ -176,7 +176,7 @@ export const TeamPage: React.FC = () => {
                         <div className="pt-2 flex flex-wrap items-center justify-between gap-4">
                           {lead.hackerRankHandle ? (
                             <p className="inline-flex items-center gap-1.5 text-xs font-mono text-slate-500 dark:text-slate-400">
-                              <Code2 className="w-4 h-4 text-[#009942] dark:text-[#00EA64]" aria-hidden="true" />
+                              <Code2 className="w-4 h-4 text-[#009942] dark:text-[#00EA64] shrink-0" aria-hidden="true" />
                               <span>HackerRank: {lead.hackerRankHandle}</span>
                             </p>
                           ) : (
@@ -184,7 +184,7 @@ export const TeamPage: React.FC = () => {
                               Campus Lead Profile
                             </span>
                           )}
-                          <span className="text-xs font-mono font-semibold text-[#009942] dark:text-[#00EA64] group-hover:translate-x-0.5 transition-transform inline-flex items-center gap-1">
+                          <span className="text-xs font-mono font-semibold text-[#009942] dark:text-[#00EA64] group-hover:translate-x-0.5 transition-transform inline-flex items-center gap-1 whitespace-nowrap shrink-0">
                             View Profile →
                           </span>
                         </div>
@@ -197,7 +197,7 @@ export const TeamPage: React.FC = () => {
           </section>
 
           {/* Campus Crew Grid */}
-          <section aria-labelledby="crew-members-heading" className="space-y-5">
+          <section aria-labelledby="crew-members-heading" className="stack-y-sm">
             <h2
               id="crew-members-heading"
               className="font-mono text-sm font-semibold text-slate-500 dark:text-slate-400"
@@ -205,18 +205,18 @@ export const TeamPage: React.FC = () => {
               02. Campus Crew Members ({crewMembers.length})
             </h2>
             {crewMembers.length === 0 ? (
-              <p className="p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] text-sm text-slate-500 dark:text-slate-400">
+              <p className="card-pad rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] text-sm text-slate-500 dark:text-slate-400">
                 No Campus Crew members have been assigned yet. Verified students promoted to Crew by
                 the Campus Lead appear here automatically in real time.
               </p>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 grid-gutter">
                 {crewMembers.map((member) => (
                   <Link
                     key={member.id}
                     to={`/members/${encodeURIComponent(member.uid || member.id)}`}
                     aria-label={`View profile of ${member.name}, ${member.designation}`}
-                    className="group p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] hover:border-[#00EA64]/60 hover:-translate-y-0.5 hover:shadow-lg transition-all flex flex-col justify-between gap-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00EA64]"
+                    className="group card-pad rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] hover:border-[#00EA64]/60 hover:-translate-y-0.5 hover:shadow-lg transition-all flex flex-col justify-between gap-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00EA64]"
                   >
                     <div className="space-y-3">
                       <div className="flex items-center gap-3.5">

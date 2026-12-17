@@ -6,7 +6,6 @@ import {
   ExternalLink,
   Github,
   Linkedin,
-  Sparkles,
   Trophy,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
@@ -207,19 +206,16 @@ export const MemberSpotlight: React.FC = () => {
   }
 
   return (
-    <section
-      aria-labelledby="member-spotlight-heading"
-      className="max-w-7xl mx-auto px-4 sm:px-6 pt-16"
-    >
-      <div className="p-6 sm:p-9 rounded-2xl border border-[#00EA64]/35 bg-white dark:bg-[#121821] grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+    <section aria-labelledby="member-spotlight-heading">
+      <div className="layout-container section-band">
+      <div className="interactive-card card-pad-lg rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] grid grid-cols-1 lg:grid-cols-12 grid-gutter items-center">
         <div className="lg:col-span-7 space-y-4">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-mono font-semibold bg-[#00EA64]/15 text-[#009942] dark:text-[#00EA64]">
-              <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Weekly Member Spotlight</span>
+          <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
+            <span className="font-semibold text-[#009942] dark:text-[#00EA64]">
+              Weekly Member Spotlight
             </span>
             {spotlight.designation && (
-              <span className="text-xs font-mono text-slate-500 dark:text-slate-400">
+              <span className="text-slate-500 dark:text-slate-400">
                 · {spotlight.designation}
               </span>
             )}
@@ -240,7 +236,7 @@ export const MemberSpotlight: React.FC = () => {
               >
                 <Link
                   to={`/members/${encodeURIComponent(spotlight.profileId)}`}
-                  className="hover:text-[#009942] dark:hover:text-[#00EA64] transition-colors"
+                  className="interactive-transition hover:text-[#009942] dark:hover:text-[#00EA64]"
                 >
                   {spotlight.name}
                 </Link>
@@ -264,7 +260,7 @@ export const MemberSpotlight: React.FC = () => {
                 href={spotlight.hackerRankUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-3 py-1.5 rounded-lg text-xs font-mono border border-[#00EA64]/40 bg-[#00EA64]/10 text-[#009942] dark:text-[#00EA64] inline-flex items-center gap-1.5 hover:bg-[#00EA64]/20 transition-colors"
+                className="interactive-transition px-3 py-1.5 rounded-lg text-xs font-mono border border-[#00EA64]/40 bg-[#00EA64]/10 text-[#009942] dark:text-[#00EA64] inline-flex items-center gap-1.5 hover:bg-[#00EA64]/20"
               >
                 <Code2 className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>HackerRank</span>
@@ -276,7 +272,7 @@ export const MemberSpotlight: React.FC = () => {
                 href={spotlight.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-3 py-1.5 rounded-lg text-xs font-mono border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 inline-flex items-center gap-1.5 hover:border-[#00EA64] transition-colors"
+                className="interactive-transition px-3 py-1.5 rounded-lg text-xs font-mono border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 inline-flex items-center gap-1.5 hover:border-[#00EA64]"
               >
                 <Github className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>GitHub</span>
@@ -288,7 +284,7 @@ export const MemberSpotlight: React.FC = () => {
                 href={spotlight.linkedinUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-3 py-1.5 rounded-lg text-xs font-mono border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 inline-flex items-center gap-1.5 hover:border-[#00EA64] transition-colors"
+                className="interactive-transition px-3 py-1.5 rounded-lg text-xs font-mono border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 inline-flex items-center gap-1.5 hover:border-[#00EA64]"
               >
                 <Linkedin className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>LinkedIn</span>
@@ -299,28 +295,28 @@ export const MemberSpotlight: React.FC = () => {
         </div>
 
         {/* Highlighted Achievements & Roadmap Progress */}
-        <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3.5">
+        <div className="lg:col-span-5 lg:border-l lg:border-slate-200 dark:lg:border-slate-800 lg:pl-8 divide-y divide-slate-200 dark:divide-slate-800">
           {spotlight.rank !== undefined && (
-            <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B0F14] flex items-center justify-between gap-3">
-              <div className="space-y-0.5">
-                <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                  <Trophy className="w-3.5 h-3.5 text-[#009942] dark:text-[#00EA64]" />
+            <div className="pb-4 flex items-center justify-between gap-3">
+              <div className="space-y-1 min-w-0">
+                <p className="text-xs font-mono text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                  <Trophy className="w-3.5 h-3.5 text-[#009942] dark:text-[#00EA64] shrink-0" />
                   <span>Leaderboard Achievement</span>
                 </p>
                 <p className="font-mono text-lg font-bold text-slate-900 dark:text-white tabular-nums">
                   Rank #{spotlight.rank} · {(spotlight.score ?? 0).toLocaleString()} pts
                 </p>
               </div>
-              <span className="font-mono text-xs text-[#009942] dark:text-[#00EA64] tabular-nums">
+              <span className="font-mono text-xs text-[#009942] dark:text-[#00EA64] tabular-nums whitespace-nowrap shrink-0">
                 {spotlight.problemsSolved ?? 0} solved
               </span>
             </div>
           )}
 
-          <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B0F14] flex items-center justify-between gap-3">
-            <div className="space-y-0.5">
-              <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                <Award className="w-3.5 h-3.5 text-[#009942] dark:text-[#00EA64]" />
+          <div className={`${spotlight.rank !== undefined ? 'py-4' : 'pb-4'} flex items-center justify-between gap-3`}>
+            <div className="space-y-1 min-w-0">
+              <p className="text-xs font-mono text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                <Award className="w-3.5 h-3.5 text-[#009942] dark:text-[#00EA64] shrink-0" />
                 <span>Roadmap Milestones</span>
               </p>
               <p className="font-mono text-base font-bold text-slate-900 dark:text-white tabular-nums">
@@ -331,17 +327,18 @@ export const MemberSpotlight: React.FC = () => {
             </div>
             <Link
               to="/leaderboard"
-              className="text-xs font-mono text-[#009942] dark:text-[#00EA64] hover:underline whitespace-nowrap"
+              className="text-xs font-mono text-[#009942] dark:text-[#00EA64] hover:underline whitespace-nowrap shrink-0"
             >
               Standings →
             </Link>
           </div>
 
-          <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+          <p className="pt-4 text-xs font-mono text-slate-500 dark:text-slate-400">
             Rotates weekly across {totalCandidates} verified Paavai community coder
             {totalCandidates === 1 ? '' : 's'}.
           </p>
         </div>
+      </div>
       </div>
     </section>
   );

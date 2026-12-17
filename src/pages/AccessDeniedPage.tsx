@@ -17,13 +17,13 @@ export const AccessDeniedPage: React.FC = () => {
   const state = (location.state as DeniedLocationState | null) ?? {};
 
   return (
-    <div className="max-w-xl mx-auto px-4 sm:px-6 py-20">
+    <div className="max-w-xl mx-auto px-[var(--space-container-x)] space-section-y">
       <PageSeo
         title="Access Denied (403)"
         description="Insufficient privileges to access the requested HackerRank Campus Crew workspace."
         noIndex
       />
-      <div className="p-8 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] space-y-6">
+      <div className="card-pad-lg rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] stack-y-sm">
         <div className="w-12 h-12 rounded-lg bg-red-500/10 border border-red-500/30 flex items-center justify-center text-red-500">
           <ShieldAlert className="w-6 h-6" aria-hidden="true" />
         </div>
@@ -40,7 +40,7 @@ export const AccessDeniedPage: React.FC = () => {
         </div>
 
         <div className="p-4 rounded-lg bg-slate-50 dark:bg-[#0B0F14] border border-slate-200 dark:border-slate-800 text-xs font-mono space-y-1.5 text-slate-600 dark:text-slate-300">
-          {state.from && <p>Requested Route: {state.from}</p>}
+          {state.from && <p className="break-all">Requested Route: {state.from}</p>}
           <p>Current Role: {ROLE_META[currentRole].label}</p>
           {state.requiredRoleLabel && <p>Required Access: {state.requiredRoleLabel}</p>}
         </div>
@@ -48,13 +48,13 @@ export const AccessDeniedPage: React.FC = () => {
         <div className="flex flex-wrap items-center gap-3">
           <Link
             to="/login"
-            className="px-5 py-2.5 rounded-lg text-xs font-semibold bg-[#00EA64] text-[#0B0F14] hover:bg-[#00d35a]"
+            className="h-10 px-5 rounded-lg text-xs font-semibold border border-transparent bg-[#00EA64] text-[#0B0F14] hover:bg-[#00d35a] inline-flex items-center justify-center whitespace-nowrap shrink-0"
           >
             Sign In with Authorized Account
           </Link>
           <Link
             to="/"
-            className="px-5 py-2.5 rounded-lg text-xs font-medium border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200"
+            className="h-10 px-5 rounded-lg text-xs font-medium border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 inline-flex items-center justify-center whitespace-nowrap shrink-0"
           >
             Back to Home
           </Link>

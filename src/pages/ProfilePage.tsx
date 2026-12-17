@@ -103,7 +103,7 @@ export const ProfilePage: React.FC = () => {
 
   if (needsEmailVerification && unverifiedEmail) {
     return (
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-14 space-y-6">
+      <div className="page-shell-compact">
         <PageSeo
           title="Verify Member Profile"
           description="Verify your email address to activate your HackerRank Campus Crew member profile."
@@ -114,7 +114,7 @@ export const ProfilePage: React.FC = () => {
           onVerified={(path) => navigate(path, { replace: true })}
         />
 
-        <header className="space-y-1.5 border-b border-slate-200 dark:border-slate-800 pb-5">
+        <header className="space-y-1.5 border-b border-slate-200 dark:border-slate-800 pb-stack-sm">
           <p className="font-mono text-xs font-semibold text-amber-600 dark:text-amber-400">
             Account Activation Pending · Verification Required
           </p>
@@ -194,7 +194,7 @@ export const ProfilePage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14 space-y-10">
+    <div className="page-shell">
       <PageSeo
         title={`${currentUser.name} – Member Profile`}
         description={
@@ -213,8 +213,8 @@ export const ProfilePage: React.FC = () => {
         compact
       />
 
-      <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-5 border-b border-slate-200 dark:border-slate-800 pb-6">
-        <div className="flex flex-col sm:flex-row sm:items-center gap-5 min-w-0">
+      <header className="flex flex-col sm:flex-row sm:items-center justify-between grid-gutter border-b border-slate-200 dark:border-slate-800 pb-stack-sm">
+        <div className="flex flex-col sm:flex-row sm:items-center grid-gutter min-w-0">
           <MemberAvatar
             name={currentUser.name}
             photoUrl={photoUrl || currentUser.photoUrl}
@@ -268,12 +268,12 @@ export const ProfilePage: React.FC = () => {
       {/* 1. Edit Member Profile */}
       <form
         onSubmit={handleSave}
-        className="p-6 sm:p-8 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] space-y-5"
+        className="card-pad-lg rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] stack-y-sm"
       >
         <h2 className="font-mono text-lg font-bold text-slate-900 dark:text-white">
           Edit Member Profile
         </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 grid-gutter">
           <div>
             <label className="block text-xs font-mono text-slate-500 dark:text-slate-400 mb-1.5">
               Full Name
@@ -299,7 +299,7 @@ export const ProfilePage: React.FC = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 grid-gutter">
           <div>
             <label className="block text-xs font-mono text-slate-500 dark:text-slate-400 mb-1.5">
               Department
@@ -504,7 +504,7 @@ export const ProfilePage: React.FC = () => {
         </div>
 
         {myRegistrations.length === 0 ? (
-          <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] text-sm text-slate-500 space-y-3">
+          <div className="card-pad rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] text-sm text-slate-500 space-y-3">
             <p>You have not registered for any upcoming contests or workshops yet.</p>
             <Link
               to="/events"
@@ -514,7 +514,7 @@ export const ProfilePage: React.FC = () => {
             </Link>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 grid-gutter">
             {myRegistrations.map((reg) => {
               const ev = events.find((e) => e.id === reg.eventId);
               const onlineEv = isOnlineEvent(ev);
@@ -524,65 +524,69 @@ export const ProfilePage: React.FC = () => {
               return (
                 <div
                   key={reg.id}
-                  className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] space-y-2.5"
+                  className="card-pad rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] flex flex-col justify-between gap-3"
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1 text-xs font-mono text-[#009942] dark:text-[#00EA64]">
-                      <CheckCircle2 className="w-3.5 h-3.5" />
-                      {isCheckedIn
-                        ? onlineEv
-                          ? 'Attendance Recorded'
-                          : 'QR Checked In'
-                        : 'Confirmed'}
-                    </span>
-                    <span className="font-mono text-[11px] text-slate-500">
-                      {reg.registeredAt}
-                    </span>
-                  </div>
-                  <h3 className="font-mono text-sm font-bold text-slate-900 dark:text-white">
-                    <Link
-                      to={`/events/${encodeURIComponent(reg.eventId)}`}
-                      className="hover:text-[#009942] dark:hover:text-[#00EA64] transition-colors"
-                    >
-                      {ev?.title ?? reg.eventId}
-                    </Link>
-                  </h3>
-                  {ev && (
-                    <p className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                      <Calendar className="w-3.5 h-3.5" />
-                      {new Date(ev.dateISO).toLocaleDateString('en-IN')} · {ev.venue}
-                    </p>
-                  )}
-                  {onlineEv ? (
-                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                      <span className="font-mono text-[11px] text-slate-600 dark:text-slate-300">
-                        Online Event · No QR check-in required
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1 text-xs font-mono text-[#009942] dark:text-[#00EA64] whitespace-nowrap">
+                        <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                        {isCheckedIn
+                          ? onlineEv
+                            ? 'Attendance Recorded'
+                            : 'QR Checked In'
+                          : 'Confirmed'}
                       </span>
-                      {onlineAttOpen && !isCheckedIn && (
-                        <span className="font-mono text-[10px] font-semibold text-[#009942] dark:text-[#00EA64]">
-                          Attendance Open
+                      <span className="font-mono text-[11px] text-slate-500 tabular-nums whitespace-nowrap">
+                        {reg.registeredAt}
+                      </span>
+                    </div>
+                    <h3 className="font-mono text-sm font-bold text-slate-900 dark:text-white">
+                      <Link
+                        to={`/events/${encodeURIComponent(reg.eventId)}`}
+                        className="hover:text-[#009942] dark:hover:text-[#00EA64] transition-colors"
+                      >
+                        {ev?.title ?? reg.eventId}
+                      </Link>
+                    </h3>
+                    {ev && (
+                      <p className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                        <Calendar className="w-3.5 h-3.5 shrink-0" />
+                        <span>
+                          {new Date(ev.dateISO).toLocaleDateString('en-IN')} · {ev.venue}
                         </span>
-                      )}
-                    </div>
-                  ) : (
-                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                      <span className="font-mono text-[11px] text-slate-600 dark:text-slate-300">
-                        Pass:{' '}
-                        <strong className="text-slate-900 dark:text-white">
-                          {reg.ticketCode || buildAttendeeTicketCode(reg.eventId, reg.userId)}
-                        </strong>
-                      </span>
-                      <span className="font-mono text-[10px] text-slate-500 dark:text-slate-400">
-                        {reg.ticketEmailStatus === 'sent' ? 'QR Emailed' : 'QR Ready'}
-                      </span>
-                    </div>
-                  )}
-                  <div className="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/70 dark:border-slate-800">
+                      </p>
+                    )}
+                    {onlineEv ? (
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                        <span className="font-mono text-[11px] text-slate-600 dark:text-slate-300">
+                          Online Event · No QR check-in required
+                        </span>
+                        {onlineAttOpen && !isCheckedIn && (
+                          <span className="font-mono text-[11px] font-semibold text-[#009942] dark:text-[#00EA64]">
+                            Attendance Open
+                          </span>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                        <span className="font-mono text-[11px] text-slate-600 dark:text-slate-300">
+                          Pass:{' '}
+                          <strong className="text-slate-900 dark:text-white">
+                            {reg.ticketCode || buildAttendeeTicketCode(reg.eventId, reg.userId)}
+                          </strong>
+                        </span>
+                        <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
+                          {reg.ticketEmailStatus === 'sent' ? 'QR Emailed' : 'QR Ready'}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                  <div className="pt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/70 dark:border-slate-800">
                     <div className="flex flex-wrap items-center gap-2">
                       {onlineEv ? (
                         <Link
                           to={`/events/${encodeURIComponent(reg.eventId)}`}
-                          className="px-2.5 py-1.5 rounded-md text-[11px] font-semibold bg-[#00EA64] text-[#0B0F14] hover:bg-[#00d35a] inline-flex items-center gap-1 whitespace-nowrap"
+                          className="px-2.5 py-1.5 rounded-md text-[11px] font-semibold bg-[#00EA64] text-[#0B0F14] hover:bg-[#00d35a] inline-flex items-center gap-1 whitespace-nowrap shrink-0"
                         >
                           <span>
                             {onlineAttOpen && !isCheckedIn
@@ -596,7 +600,7 @@ export const ProfilePage: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => setActiveTicketReg(reg)}
-                            className="px-2.5 py-1.5 rounded-md text-[11px] font-semibold bg-[#00EA64] text-[#0B0F14] hover:bg-[#00d35a] inline-flex items-center gap-1"
+                            className="px-2.5 py-1.5 rounded-md text-[11px] font-semibold bg-[#00EA64] text-[#0B0F14] hover:bg-[#00d35a] inline-flex items-center gap-1 whitespace-nowrap shrink-0"
                           >
                             <QrCode className="w-3.5 h-3.5" aria-hidden="true" />
                             <span>Entry QR Pass</span>
@@ -609,7 +613,7 @@ export const ProfilePage: React.FC = () => {
                               await resendEventTicketEmail(reg.id);
                               setResendingRegId(null);
                             }}
-                            className="px-2 py-1.5 rounded-md text-[11px] font-mono border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-[#00EA64] disabled:opacity-50 inline-flex items-center gap-1"
+                            className="px-2.5 py-1.5 rounded-md text-[11px] font-mono border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-[#00EA64] disabled:opacity-50 inline-flex items-center gap-1 whitespace-nowrap shrink-0"
                             title="Email this unique Entry Pass QR to your inbox"
                           >
                             <Mail className="w-3 h-3" aria-hidden="true" />
@@ -619,20 +623,20 @@ export const ProfilePage: React.FC = () => {
                       )}
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 shrink-0">
                       {issuedCert ? (
                         <div className="inline-flex items-center gap-1.5">
                           <button
                             type="button"
                             onClick={() => downloadCert(issuedCert)}
-                            className="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-[#00EA64]/15 text-[#009942] dark:text-[#00EA64] hover:bg-[#00EA64]/25 inline-flex items-center gap-1"
+                            className="px-2.5 py-1.5 rounded-md text-[11px] font-semibold bg-[#00EA64]/15 text-[#009942] dark:text-[#00EA64] hover:bg-[#00EA64]/25 inline-flex items-center gap-1 whitespace-nowrap shrink-0"
                           >
                             <Download className="w-3 h-3" />
                             <span>E-Certificate</span>
                           </button>
                           <Link
                             to={`/certificates/${encodeURIComponent(issuedCert.certId)}`}
-                            className="p-1 rounded-md border border-slate-200 dark:border-slate-700 text-slate-500 hover:border-[#00EA64]"
+                            className="p-1.5 rounded-md border border-slate-200 dark:border-slate-700 text-slate-500 hover:border-[#00EA64]"
                             title="Verify E-Certificate"
                           >
                             <ExternalLink className="w-3 h-3" />
@@ -643,7 +647,7 @@ export const ProfilePage: React.FC = () => {
                           type="button"
                           disabled={claimingEventId === reg.eventId}
                           onClick={() => handleClaimCert(reg.eventId)}
-                          className="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-[#00EA64] text-[#0B0F14] hover:bg-[#00d35a] disabled:opacity-60 inline-flex items-center gap-1"
+                          className="px-2.5 py-1.5 rounded-md text-[11px] font-semibold bg-[#00EA64] text-[#0B0F14] hover:bg-[#00d35a] disabled:opacity-60 inline-flex items-center gap-1 whitespace-nowrap shrink-0"
                         >
                           <Award className="w-3 h-3" />
                           <span>
@@ -656,7 +660,7 @@ export const ProfilePage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => cancelRegistration(reg.eventId)}
-                          className="text-xs font-mono text-slate-500 hover:text-red-500 transition-colors"
+                          className="text-xs font-mono text-slate-500 hover:text-red-500 transition-colors whitespace-nowrap"
                         >
                           Cancel
                         </button>
@@ -699,41 +703,43 @@ export const ProfilePage: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 grid-gutter">
             {myCertificates.map((cert) => (
               <div
                 key={cert.id}
-                className="p-5 rounded-xl border border-[#00EA64]/35 bg-white dark:bg-[#121821] space-y-3"
+                className="card-pad rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] flex flex-col justify-between gap-3"
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-[11px] font-semibold px-2 py-0.5 rounded bg-[#00EA64]/15 text-[#009942] dark:text-[#00EA64]">
-                    {cert.awardType}
-                  </span>
-                  <span className="font-mono text-[11px] text-slate-500 truncate max-w-[180px]">
-                    {cert.certId}
-                  </span>
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-xs font-semibold text-[#009942] dark:text-[#00EA64]">
+                      {cert.awardType}
+                    </span>
+                    <span className="font-mono text-[11px] text-slate-500 truncate max-w-[180px]">
+                      {cert.certId}
+                    </span>
+                  </div>
+                  <div>
+                    <h3 className="font-mono text-sm font-bold text-slate-900 dark:text-white">
+                      {cert.eventTitle}
+                    </h3>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                      Issued {new Date(cert.issuedAt).toLocaleDateString('en-IN')} · By{' '}
+                      {cert.issuedByName}
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <h3 className="font-mono text-sm font-bold text-slate-900 dark:text-white">
-                    {cert.eventTitle}
-                  </h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                    Issued {new Date(cert.issuedAt).toLocaleDateString('en-IN')} · By{' '}
-                    {cert.issuedByName}
-                  </p>
-                </div>
-                <div className="flex flex-wrap items-center gap-2 pt-1">
+                <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200/70 dark:border-slate-800">
                   <button
                     type="button"
                     onClick={() => downloadCert(cert)}
-                    className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#00EA64] text-[#0B0F14] hover:bg-[#00d35a] inline-flex items-center gap-1.5"
+                    className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#00EA64] text-[#0B0F14] hover:bg-[#00d35a] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
                   >
                     <Download className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Download PNG</span>
                   </button>
                   <Link
                     to={`/certificates/${encodeURIComponent(cert.certId)}`}
-                    className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-[#00EA64] inline-flex items-center gap-1.5"
+                    className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-[#00EA64] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
                   >
                     <span>Verify / Share</span>
                     <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
@@ -748,37 +754,39 @@ export const ProfilePage: React.FC = () => {
               .map((checkIn) => (
                 <div
                   key={checkIn.id}
-                  className="p-5 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/60 dark:bg-[#0E141C] space-y-3"
+                  className="card-pad rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/60 dark:bg-[#0E141C] flex flex-col justify-between gap-3"
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[11px] font-semibold text-amber-600 dark:text-amber-400">
+                  <div className="space-y-2">
+                    <span className="font-mono text-xs font-semibold text-amber-600 dark:text-amber-400 block">
                       Ready to Claim · Verified Attendance
                     </span>
+                    <div>
+                      <h3 className="font-mono text-sm font-bold text-slate-900 dark:text-white">
+                        {checkIn.eventTitle}
+                      </h3>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                        {checkIn.checkInCode === 'ONLINE-ATTENDANCE'
+                          ? 'Online attendance confirmed on '
+                          : 'QR check-in confirmed on '}
+                        {new Date(checkIn.checkedInAt).toLocaleDateString('en-IN')}
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <h3 className="font-mono text-sm font-bold text-slate-900 dark:text-white">
-                      {checkIn.eventTitle}
-                    </h3>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                      {checkIn.checkInCode === 'ONLINE-ATTENDANCE'
-                        ? 'Online attendance confirmed on '
-                        : 'QR check-in confirmed on '}
-                      {new Date(checkIn.checkedInAt).toLocaleDateString('en-IN')}
-                    </p>
+                  <div className="pt-2 border-t border-slate-200/70 dark:border-slate-800">
+                    <button
+                      type="button"
+                      disabled={claimingEventId === checkIn.eventId}
+                      onClick={() => handleClaimCert(checkIn.eventId)}
+                      className="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#00EA64] text-[#0B0F14] hover:bg-[#00d35a] disabled:opacity-60 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                    >
+                      <Award className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>
+                        {claimingEventId === checkIn.eventId
+                          ? 'Generating E-Certificate...'
+                          : 'Claim & Download E-Certificate'}
+                      </span>
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    disabled={claimingEventId === checkIn.eventId}
-                    onClick={() => handleClaimCert(checkIn.eventId)}
-                    className="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#00EA64] text-[#0B0F14] hover:bg-[#00d35a] disabled:opacity-60 inline-flex items-center gap-1.5"
-                  >
-                    <Award className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>
-                      {claimingEventId === checkIn.eventId
-                        ? 'Generating E-Certificate...'
-                        : 'Claim & Download E-Certificate'}
-                    </span>
-                  </button>
                 </div>
               ))}
           </div>

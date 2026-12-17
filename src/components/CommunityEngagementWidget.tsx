@@ -83,7 +83,7 @@ export const CommunityEngagementWidget: React.FC<CommunityEngagementWidgetProps>
   return (
     <section
       aria-labelledby="community-engagement-heading"
-      className="p-6 sm:p-8 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] space-y-6"
+      className="card-pad-lg rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] stack-y-sm"
     >
       {/* Header Row */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
@@ -125,9 +125,9 @@ export const CommunityEngagementWidget: React.FC<CommunityEngagementWidgetProps>
       </div>
 
       {/* 3-Column Metrics Grid (Clean Hairline Dividers, Zero Nested Cards) */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 dark:divide-slate-800">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 divide-y lg:divide-y-0 lg:divide-x divide-slate-200 dark:divide-slate-800">
         {/* Metric 1: Join Date */}
-        <div className="py-3 sm:py-0 sm:pr-6 space-y-1.5">
+        <div className="py-3 lg:py-0 lg:pr-6 space-y-1.5">
           <p className="font-mono text-xs text-slate-500 dark:text-slate-400">
             Member Join Date
           </p>
@@ -140,7 +140,7 @@ export const CommunityEngagementWidget: React.FC<CommunityEngagementWidgetProps>
         </div>
 
         {/* Metric 2: Total Events Attended */}
-        <div className="py-3 sm:py-0 sm:px-6 space-y-1.5">
+        <div className="py-3 lg:py-0 md:pl-6 lg:px-6 space-y-1.5">
           <p className="font-mono text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
             <CalendarCheck className="w-3.5 h-3.5 text-[#009942] dark:text-[#00EA64]" aria-hidden="true" />
             <span>Total Events Attended</span>
@@ -154,7 +154,7 @@ export const CommunityEngagementWidget: React.FC<CommunityEngagementWidgetProps>
         </div>
 
         {/* Metric 3: Current Badge Rank */}
-        <div className="py-3 sm:py-0 sm:pl-6 space-y-1.5">
+        <div className="py-3 lg:py-0 lg:pl-6 space-y-1.5 md:col-span-2 lg:col-span-1">
           <p className="font-mono text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
             <Award className="w-3.5 h-3.5 text-[#009942] dark:text-[#00EA64]" aria-hidden="true" />
             <span>Current Badge Rank</span>

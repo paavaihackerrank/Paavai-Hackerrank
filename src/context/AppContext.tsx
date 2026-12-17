@@ -176,6 +176,8 @@ interface AppContextValue {
   logout: () => Promise<void>;
 
   // Live Firestore Data Collections
+  eventsLoaded: boolean;
+  profilesLoaded: boolean;
   siteSettings: SiteSettings;
   users: UserAccount[];
   publicProfiles: PublicProfile[];
@@ -764,6 +766,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     });
 
   // Live Firestore collections (zero demo/mock fallback data)
+  const [eventsLoaded, setEventsLoaded] = useState(false);
+  const [profilesLoaded, setProfilesLoaded] = useState(false);
   const [siteSettings, setSiteSettings] = useState<SiteSettings>(INITIAL_SITE_SETTINGS);
   const [liveUsers, setLiveUsers] = useState<UserAccount[]>([]);
   const [publicProfiles, setPublicProfiles] = useState<PublicProfile[]>([]);
@@ -1283,8 +1287,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             };
           })
         );
+        setEventsLoaded(true);
       },
-      (error) => handleFirestoreError(error, OperationType.LIST, 'events')
+      (error) => {
+        setEventsLoaded(true);
+        handleFirestoreError(error, OperationType.LIST, 'events');
+      }
     );
 
     // 4. Announcements
@@ -1448,8 +1456,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             };
           })
         );
+        setProfilesLoaded(true);
       },
-      (error) => handleFirestoreError(error, OperationType.LIST, 'public_profiles')
+      (error) => {
+        setProfilesLoaded(true);
+        handleFirestoreError(error, OperationType.LIST, 'public_profiles');
+      }
     );
 
     return () => {
@@ -6128,6 +6140,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         confirmPasswordResetAction,
         syncVerificationAfterRedirect,
         logout,
+        eventsLoaded,
+        profilesLoaded,
         siteSettings,
         users,
         publicProfiles,

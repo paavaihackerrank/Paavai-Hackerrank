@@ -244,8 +244,8 @@ export const UnstopCsvImporterPanel: React.FC = () => {
       </div>
 
       {/* Upload / Paste Card */}
-      <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] space-y-4">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+      <div className="card-pad rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] space-y-4">
+        <div className="grid grid-cols-1 md:grid-cols-12 grid-gutter">
           <div className="md:col-span-6">
             <label
               htmlFor="unstop-csv-event"
@@ -272,7 +272,7 @@ export const UnstopCsvImporterPanel: React.FC = () => {
             <label className="block text-xs font-mono text-slate-600 dark:text-slate-300 mb-1.5">
               Unstop Registrations Export (.csv)
             </label>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 min-w-0">
               <input
                 ref={fileInputRef}
                 type="file"
@@ -283,7 +283,7 @@ export const UnstopCsvImporterPanel: React.FC = () => {
               />
               <label
                 htmlFor="unstop-csv-file-input"
-                className="flex-1 h-10 px-3.5 rounded-lg text-xs font-medium border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F14] hover:border-[#00EA64] transition-colors cursor-pointer inline-flex items-center gap-2 text-slate-700 dark:text-slate-200 truncate"
+                className="flex-1 min-w-0 h-10 px-3.5 rounded-lg text-xs font-medium border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F14] hover:border-[#00EA64] transition-colors cursor-pointer inline-flex items-center gap-2 text-slate-700 dark:text-slate-200 truncate"
               >
                 <Upload className="w-4 h-4 text-[#009942] dark:text-[#00EA64] shrink-0" aria-hidden="true" />
                 <span className="truncate">
@@ -441,7 +441,7 @@ export const UnstopCsvImporterPanel: React.FC = () => {
       {/* Imported Roster Table + Filters */}
       <div className="space-y-3">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full md:w-auto">
             <select
               value={filterEventId}
               onChange={(e) => {
@@ -449,7 +449,7 @@ export const UnstopCsvImporterPanel: React.FC = () => {
                 setConfirmClearEventId(null);
               }}
               aria-label="Filter Unstop roster by event"
-              className="h-9 px-3 rounded-lg text-xs bg-white dark:bg-[#121821] border border-slate-300 dark:border-slate-700"
+              className="h-9 px-3 w-full sm:w-auto max-w-full rounded-lg text-xs bg-white dark:bg-[#121821] border border-slate-300 dark:border-slate-700"
             >
               <option value="all">All Events ({unstopParticipants.length})</option>
               {events.map((ev) => {
@@ -463,7 +463,7 @@ export const UnstopCsvImporterPanel: React.FC = () => {
               })}
             </select>
 
-            <div className="relative">
+            <div className="relative w-full sm:w-56">
               <Search
                 className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
                 aria-hidden="true"
@@ -473,7 +473,7 @@ export const UnstopCsvImporterPanel: React.FC = () => {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search name, email, team..."
-                className="h-9 pl-8 pr-3 rounded-lg text-xs bg-white dark:bg-[#121821] border border-slate-300 dark:border-slate-700 w-56"
+                className="h-9 pl-8 pr-3 rounded-lg text-xs bg-white dark:bg-[#121821] border border-slate-300 dark:border-slate-700 w-full"
               />
             </div>
           </div>

@@ -176,7 +176,7 @@ export const LeaderboardPage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-14 space-y-8">
+    <div className="page-shell">
       <PageSeo
         title="Campus Leaderboard"
         description={`Explore verified competitive programming standings and Inter-Department Cup rankings across ${leaderboard.length} coders at ${siteSettings.collegeName}.`}
@@ -185,7 +185,7 @@ export const LeaderboardPage: React.FC = () => {
         keywords={['Campus Leaderboard', 'Inter-Department Cup', 'HackerRank Standings', 'Top Coders Paavai']}
       />
 
-      <header className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+      <header className="flex flex-col md:flex-row md:items-end justify-between grid-gutter">
         <div className="space-y-3 max-w-2xl">
           <p className="font-mono text-xs font-semibold text-[#009942] dark:text-[#00EA64]">
             Verified Standings · {siteSettings.collegeName}
@@ -200,88 +200,57 @@ export const LeaderboardPage: React.FC = () => {
           </p>
         </div>
 
-        {/* View Toggle + Search & Department Filter */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-          {viewMode === 'individual' && (
-            <>
-              <div className="relative">
-                <Search
-                  className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"
-                  aria-hidden="true"
-                />
-                <input
-                  type="search"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search name or handle..."
-                  aria-label="Search leaderboard"
-                  className="h-10 pl-9 pr-3 w-full sm:w-52 rounded-lg text-sm bg-white dark:bg-[#121821] border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400"
-                />
-              </div>
-              <select
-                aria-label="Filter by department"
-                value={deptFilter}
-                onChange={(e) => setDeptFilter(e.target.value)}
-                className="h-10 px-3 rounded-lg text-sm bg-white dark:bg-[#121821] border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100"
-              >
-                <option value="ALL">All Departments</option>
-                {DEPARTMENTS.map((dept) => (
-                  <option key={dept} value={dept}>
-                    {dept}
-                  </option>
-                ))}
-              </select>
-            </>
-          )}
+        {/* Primary View Toggle (Always anchored in Header) */}
+        <div className="inline-flex self-start md:self-auto rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] p-1 max-w-full overflow-x-auto shrink-0">
+          <button
+            type="button"
+            onClick={() => setViewMode('individual')}
+            className={`px-3.5 py-1.5 rounded-md text-xs font-mono font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 ${
+              viewMode === 'individual'
+                ? 'bg-[#00EA64] text-[#0B0F14]'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+            }`}
+          >
+            <Users className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Individual ({rankedList.length})</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setViewMode('departments')}
+            className={`px-3.5 py-1.5 rounded-md text-xs font-mono font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 ${
+              viewMode === 'departments'
+                ? 'bg-[#00EA64] text-[#0B0F14]'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+            }`}
+          >
+            <Building2 className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Inter-Department Cup ({departmentStandings.length})</span>
+          </button>
         </div>
       </header>
 
       {/* Top-3 Inter-Department Cup Leader Strip */}
       {departmentStandings.length > 0 && (
         <section className="space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Trophy className="w-4 h-4 text-[#009942] dark:text-[#00EA64]" aria-hidden="true" />
-              <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+              <h2 className="font-mono text-sm font-semibold text-slate-800 dark:text-slate-200">
                 Inter-Department Cup · Top Contenders
               </h2>
             </div>
-
-            <div className="inline-flex rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] p-1">
-              <button
-                type="button"
-                onClick={() => setViewMode('individual')}
-                className={`px-3 py-1.5 rounded-md text-xs font-mono font-semibold inline-flex items-center gap-1.5 transition-colors ${
-                  viewMode === 'individual'
-                    ? 'bg-[#00EA64] text-[#0B0F14]'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                <Users className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Individual ({rankedList.length})</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode('departments')}
-                className={`px-3 py-1.5 rounded-md text-xs font-mono font-semibold inline-flex items-center gap-1.5 transition-colors ${
-                  viewMode === 'departments'
-                    ? 'bg-[#00EA64] text-[#0B0F14]'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                <Building2 className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Inter-Department Cup ({departmentStandings.length})</span>
-              </button>
-            </div>
+            <span className="text-xs font-mono text-slate-500 dark:text-slate-400">
+              Click a department to filter individual rankings
+            </span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 grid-gutter">
             {departmentStandings.slice(0, 3).map((dept) => (
               <button
                 key={dept.department}
                 type="button"
                 onClick={() => handleInspectDepartment(dept.department)}
-                className={`text-left p-5 rounded-xl border transition-colors bg-white dark:bg-[#121821] ${
+                className={`text-left card-pad rounded-xl border transition-colors bg-white dark:bg-[#121821] ${
                   dept.rank === 1
                     ? 'border-[#00EA64]/50 hover:border-[#00EA64]'
                     : 'border-slate-200 dark:border-slate-800 hover:border-[#00EA64]/60'
@@ -289,13 +258,13 @@ export const LeaderboardPage: React.FC = () => {
               >
                 <div className="flex items-center justify-between gap-2">
                   <span
-                    className={`font-mono text-xs font-bold ${
+                    className={`font-mono text-xs font-semibold ${
                       dept.rank === 1
                         ? 'text-[#009942] dark:text-[#00EA64]'
                         : 'text-slate-500 dark:text-slate-400'
                     }`}
                   >
-                    #{dept.rank} DEPARTMENT
+                    Rank #{dept.rank} Department
                   </span>
                   <span className="font-mono text-xs text-slate-500 dark:text-slate-400 tabular-nums">
                     {dept.coderCount} coder{dept.coderCount === 1 ? '' : 's'}
@@ -329,19 +298,19 @@ export const LeaderboardPage: React.FC = () => {
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0E141C] text-xs font-mono text-slate-500 dark:text-slate-400">
-                  <th className="py-3.5 px-4 font-semibold">Rank</th>
-                  <th className="py-3.5 px-4 font-semibold">Department</th>
-                  <th className="py-3.5 px-4 font-semibold">Top Coder</th>
-                  <th className="py-3.5 px-4 font-semibold text-right">Ranked Coders</th>
-                  <th className="py-3.5 px-4 font-semibold text-right">Total Solved</th>
-                  <th className="py-3.5 px-4 font-semibold text-right">Avg Score</th>
-                  <th className="py-3.5 px-4 font-semibold text-right">Total Score</th>
+                  <th className="py-3.5 px-4 font-semibold whitespace-nowrap">Rank</th>
+                  <th className="py-3.5 px-4 font-semibold whitespace-nowrap">Department</th>
+                  <th className="py-3.5 px-4 font-semibold whitespace-nowrap">Top Coder</th>
+                  <th className="py-3.5 px-4 font-semibold text-right whitespace-nowrap">Ranked Coders</th>
+                  <th className="py-3.5 px-4 font-semibold text-right whitespace-nowrap">Total Solved</th>
+                  <th className="py-3.5 px-4 font-semibold text-right whitespace-nowrap">Avg Score</th>
+                  <th className="py-3.5 px-4 font-semibold text-right whitespace-nowrap">Total Score</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200 dark:divide-slate-800/80 text-sm">
                 {departmentStandings.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="py-12 text-center text-slate-500 dark:text-slate-400">
+                    <td colSpan={7} className="space-section-y-sm text-center text-slate-500 dark:text-slate-400">
                       No department standings available yet.
                     </td>
                   </tr>
@@ -400,20 +369,56 @@ export const LeaderboardPage: React.FC = () => {
         </div>
       ) : (
         <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] overflow-hidden">
-          {deptFilter !== 'ALL' && (
-            <div className="px-4 py-2.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0E141C] flex items-center justify-between text-xs font-mono">
-              <span className="text-slate-600 dark:text-slate-300">
-                Filtered by department: <strong className="text-[#009942] dark:text-[#00EA64]">{deptFilter}</strong>
-              </span>
-              <button
-                type="button"
-                onClick={() => setDeptFilter('ALL')}
-                className="text-slate-500 hover:text-slate-900 dark:hover:text-white underline"
+          {/* Dedicated Table Toolbar: Search + Department Filter */}
+          <div className="p-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0E141C] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1">
+              <div className="relative flex-1 max-w-sm">
+                <Search
+                  className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"
+                  aria-hidden="true"
+                />
+                <input
+                  type="search"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Search name, reg no, or handle..."
+                  aria-label="Search leaderboard"
+                  className="h-9 pl-9 pr-3 w-full rounded-lg text-sm bg-white dark:bg-[#121821] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-[#00EA64]"
+                />
+              </div>
+              <select
+                aria-label="Filter by department"
+                value={deptFilter}
+                onChange={(e) => setDeptFilter(e.target.value)}
+                className="h-9 px-3 rounded-lg text-sm bg-white dark:bg-[#121821] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:border-[#00EA64]"
               >
-                Show all departments
-              </button>
+                <option value="ALL">All Departments</option>
+                {DEPARTMENTS.map((dept) => (
+                  <option key={dept} value={dept}>
+                    {dept}
+                  </option>
+                ))}
+              </select>
             </div>
-          )}
+
+            <div className="flex items-center justify-between sm:justify-end gap-3 text-xs font-mono text-slate-500 dark:text-slate-400 shrink-0">
+              <span className="tabular-nums">
+                Showing {filteredAndSorted.length} of {accessiblePool.length}
+              </span>
+              {(deptFilter !== 'ALL' || search.trim() !== '') && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDeptFilter('ALL');
+                    setSearch('');
+                  }}
+                  className="text-[#009942] dark:text-[#00EA64] hover:underline whitespace-nowrap"
+                >
+                  Reset filters
+                </button>
+              )}
+            </div>
+          </div>
 
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
@@ -429,11 +434,11 @@ export const LeaderboardPage: React.FC = () => {
                       ['score', 'Score', 'text-right'],
                     ] as const
                   ).map(([field, label, align]) => (
-                    <th key={field} className={`py-3.5 px-4 font-semibold ${align}`}>
+                    <th key={field} className={`py-3.5 px-4 font-semibold whitespace-nowrap ${align}`}>
                       <button
                         type="button"
                         onClick={() => handleSort(field)}
-                        className={`inline-flex items-center gap-1 hover:text-slate-900 dark:hover:text-white transition-colors ${
+                        className={`inline-flex items-center gap-1 hover:text-slate-900 dark:hover:text-white transition-colors whitespace-nowrap ${
                           align === 'text-right' ? 'flex-row-reverse' : ''
                         }`}
                       >
@@ -452,7 +457,7 @@ export const LeaderboardPage: React.FC = () => {
               <tbody className="divide-y divide-slate-200 dark:divide-slate-800/80 text-sm">
                 {filteredAndSorted.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-12 text-center text-slate-500 dark:text-slate-400">
+                    <td colSpan={6} className="space-section-y-sm text-center text-slate-500 dark:text-slate-400">
                       {leaderboard.length === 0
                         ? 'No leaderboard standings published yet.'
                         : 'No coders match your current search or department filter.'}
@@ -504,16 +509,16 @@ export const LeaderboardPage: React.FC = () => {
                           </div>
                         </div>
                       </td>
-                      <td className="py-3.5 px-4 text-slate-700 dark:text-slate-300">
+                      <td className="py-3.5 px-4 text-slate-700 dark:text-slate-300 whitespace-nowrap">
                         {row.department}
                       </td>
-                      <td className="py-3.5 px-4 text-slate-600 dark:text-slate-400 tabular-nums">
+                      <td className="py-3.5 px-4 text-slate-600 dark:text-slate-400 tabular-nums whitespace-nowrap">
                         {row.year}
                       </td>
-                      <td className="py-3.5 px-4 text-right font-mono tabular-nums text-slate-700 dark:text-slate-300">
+                      <td className="py-3.5 px-4 text-right font-mono tabular-nums text-slate-700 dark:text-slate-300 whitespace-nowrap">
                         {row.problemsSolved}
                       </td>
-                      <td className="py-3.5 px-4 text-right font-mono font-bold tabular-nums text-slate-900 dark:text-white">
+                      <td className="py-3.5 px-4 text-right font-mono font-bold tabular-nums text-slate-900 dark:text-white whitespace-nowrap">
                         {row.score.toLocaleString()}
                       </td>
                     </tr>
@@ -525,7 +530,7 @@ export const LeaderboardPage: React.FC = () => {
 
           {/* Guest Top-10 Lock Notice */}
           {!canViewFull && leaderboard.length > guestLimit && (
-            <div className="p-6 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0E141C] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="card-pad border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0E141C] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div className="flex items-start gap-3">
                 <Lock className="w-5 h-5 text-[#009942] dark:text-[#00EA64] shrink-0 mt-0.5" aria-hidden="true" />
                 <div>

@@ -173,7 +173,7 @@ export const NotificationBanner: React.FC<NotificationBannerProps> = ({
           <div className="w-10 h-10 rounded-lg bg-amber-500/20 border border-amber-500/50 flex items-center justify-center text-amber-700 dark:text-amber-300 shrink-0">
             <AlertTriangle className="w-5 h-5" aria-hidden="true" />
           </div>
-          <div className="space-y-1">
+          <div className="space-y-1 min-w-0 flex-1">
             <p className="font-mono text-xs font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-300">
               Warning · Account Activation Required
             </p>
@@ -181,7 +181,7 @@ export const NotificationBanner: React.FC<NotificationBannerProps> = ({
               Verify Your Email — Check Your Inbox
             </h2>
             <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
-              Your account (<strong className="font-mono">{email}</strong>) is not activated yet.
+              Your account (<strong className="font-mono break-all">{email}</strong>) is not activated yet.
               Please check your inbox (including Spam/Promotions/Quarantine) for the verification link
               to activate your account. Unverified accounts are automatically deleted after{' '}
               <strong>12 hours</strong>.
@@ -237,9 +237,9 @@ export const NotificationBanner: React.FC<NotificationBannerProps> = ({
             type="button"
             disabled={busy}
             onClick={handleCheckVerified}
-            className="py-2.5 px-4 rounded-lg text-xs sm:text-sm font-semibold bg-[#00EA64] text-[#0B0F14] hover:bg-[#00d35a] transition-colors disabled:opacity-60 inline-flex items-center gap-2 whitespace-nowrap shrink-0"
+            className="py-2.5 px-4 rounded-lg text-xs sm:text-sm font-semibold bg-[#00EA64] text-[#0B0F14] hover:bg-[#00d35a] transition-colors disabled:opacity-60 inline-flex items-center justify-center gap-2 sm:whitespace-nowrap text-left sm:text-center max-w-full"
           >
-            <RefreshCw className={`w-4 h-4 ${checking ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-4 h-4 shrink-0 ${checking ? 'animate-spin' : ''}`} />
             <span>{checking ? 'Checking...' : "I've Verified My Email — Activate Account"}</span>
           </button>
 
@@ -248,9 +248,9 @@ export const NotificationBanner: React.FC<NotificationBannerProps> = ({
             disabled={busy || isCoolingDown}
             onClick={handleResend}
             aria-disabled={busy || isCoolingDown}
-            className="py-2.5 px-4 rounded-lg text-xs font-medium border border-amber-500/40 bg-white/90 dark:bg-[#121821] text-slate-800 dark:text-slate-200 hover:border-[#00EA64] transition-colors disabled:opacity-55 disabled:cursor-not-allowed inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+            className="py-2.5 px-4 rounded-lg text-xs font-medium border border-amber-500/40 bg-white/90 dark:bg-[#121821] text-slate-800 dark:text-slate-200 hover:border-[#00EA64] transition-colors disabled:opacity-55 disabled:cursor-not-allowed inline-flex items-center gap-1.5 sm:whitespace-nowrap max-w-full"
           >
-            <Mail className="w-3.5 h-3.5" aria-hidden="true" />
+            <Mail className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span className="tabular-nums">
               {isSendingNow
                 ? 'Sending...'

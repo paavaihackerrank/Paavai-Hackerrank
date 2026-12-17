@@ -211,7 +211,7 @@ export const ProfileBadges: React.FC<ProfileBadgesProps> = ({
   return (
     <section
       aria-labelledby="profile-badges-heading"
-      className="p-6 sm:p-8 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] space-y-6"
+      className="card-pad-lg rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] stack-y-sm"
     >
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
         <div className="space-y-1">
@@ -245,7 +245,7 @@ export const ProfileBadges: React.FC<ProfileBadgesProps> = ({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 grid-gutter">
         {badges.map((badge) => {
           const Icon = badge.icon;
           return (

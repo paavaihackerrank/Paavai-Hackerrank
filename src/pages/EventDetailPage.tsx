@@ -42,6 +42,8 @@ import { DriveDocumentViewer } from '../components/DriveDocumentViewer';
 import { StudentEventTicketModal } from '../components/StudentEventTicketModal';
 import { RsvpQrPassCard } from '../components/RsvpQrPassCard';
 import { EventCountdownTimer } from '../components/EventCountdownTimer';
+import { SectionDivider } from '../components/SectionDivider';
+import { SkeletonLoader } from '../components/SkeletonLoader';
 import {
   AttendeeFilterBar,
   AttendeeSortOption,
@@ -121,6 +123,8 @@ function downloadEventIcs(event: CampusEvent, eventUrl: string, campusLocation: 
 export const EventDetailPage: React.FC = () => {
   const { eventId } = useParams<{ eventId: string }>();
   const {
+    authReady,
+    eventsLoaded,
     events,
     registrations,
     eventCheckIns,
@@ -218,8 +222,12 @@ export const EventDetailPage: React.FC = () => {
   };
 
   if (!event) {
+    if (!authReady || !eventsLoaded) {
+      return <SkeletonLoader variant="route" label="Loading event details..." />;
+    }
+
     return (
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-16 space-y-6">
+      <div className="page-shell-compact">
         <PageSeo
           title="Event Not Found"
           description="This HackerRank Campus Crew event could not be found or is awaiting Campus Lead approval."
@@ -233,7 +241,7 @@ export const EventDetailPage: React.FC = () => {
           <span>Back to All Events</span>
         </Link>
 
-        <div className="p-8 sm:p-10 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] text-center space-y-3">
+        <div className="card-pad-lg space-section-y-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] text-center space-y-3">
           <Calendar className="w-8 h-8 text-slate-400 mx-auto" aria-hidden="true" />
           <h1 className="font-mono text-2xl font-bold text-slate-900 dark:text-white">
             Event Not Found
@@ -500,7 +508,7 @@ export const EventDetailPage: React.FC = () => {
     (event.createdByRole === 'lead' ? 'Campus Lead' : 'Campus Crew');
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-12 space-y-8">
+    <div className="page-shell">
       <PageSeo
         title={`${event.title} – ${event.category}`}
         description={`${event.category} at ${event.venue} on ${formattedDate}. ${event.description}`}
@@ -616,8 +624,8 @@ export const EventDetailPage: React.FC = () => {
       )}
 
       {/* Full-Width Hero Banner */}
-      <header className="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-950">
-        <div className="aspect-[16/8] sm:aspect-[21/9] relative overflow-hidden">
+      <header className="relative rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-950">
+        <div className="absolute inset-0">
           <SafeImage
             src={event.bannerImage}
             alt={event.title}
@@ -625,9 +633,11 @@ export const EventDetailPage: React.FC = () => {
             className="w-full h-full object-cover"
             fallbackTitle={event.title}
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#070B10]/95 via-[#070B10]/45 to-transparent" />
-          <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div className="space-y-2 max-w-3xl">
+          <div className="absolute inset-0 bg-gradient-to-t from-[#070B10]/95 via-[#070B10]/60 to-[#070B10]/20" />
+        </div>
+        <div className="relative z-10 min-h-[260px] sm:min-h-[300px] lg:min-h-[340px] card-pad-lg pt-24 sm:pt-32 flex flex-col justify-end">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div className="space-y-2 max-w-3xl min-w-0">
               <p className="font-mono text-xs font-semibold text-[#00EA64] flex flex-wrap items-center gap-x-2 gap-y-1">
                 <span>{event.category}</span>
                 <span aria-hidden="true">·</span>
@@ -654,8 +664,8 @@ export const EventDetailPage: React.FC = () => {
             </div>
 
             <div className="font-mono text-xs text-slate-200 tabular-nums md:text-right shrink-0 space-y-0.5">
-              <p className="text-slate-400">Hosted by {siteSettings.chapterName}</p>
-              <p className="text-sm font-bold text-white">
+              <p className="text-slate-300">Hosted by {siteSettings.chapterName}</p>
+              <p className="text-sm font-bold text-white whitespace-nowrap">
                 {regCount.toLocaleString()} / {event.capacity.toLocaleString()} seats reserved
               </p>
             </div>
@@ -673,12 +683,14 @@ export const EventDetailPage: React.FC = () => {
         />
       )}
 
+      <SectionDivider contained={false} spacing="compact" />
+
       {/* Main 2-Column Asymmetric Layout (Left: Full Details & Specs · Right: Sticky Registration & Pass Sidebar) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 grid-gutter items-start">
         {/* Left Main Content (8 cols) */}
-        <div className="lg:col-span-8 space-y-8">
+        <div className="lg:col-span-8 stack-y">
           {/* 01. About & Event Overview */}
-          <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] p-6 sm:p-8 space-y-6">
+          <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] card-pad-lg stack-y-sm">
             <div className="space-y-3">
               <h2 className="font-mono text-base font-bold text-slate-900 dark:text-white">
                 About This Event
@@ -689,16 +701,16 @@ export const EventDetailPage: React.FC = () => {
             </div>
 
             {/* Structured Institutional Specification Matrix */}
-            <div className="pt-6 border-t border-slate-200 dark:border-slate-800">
+            <div className="pt-stack border-t border-slate-200 dark:border-slate-800">
               <h3 className="font-mono text-xs font-semibold text-slate-500 dark:text-slate-400 mb-4">
                 Complete Event Details
               </h3>
               <dl className="divide-y divide-slate-200 dark:divide-slate-800 text-sm">
-                <div className="py-3 grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-4">
+                <div className="py-3 grid grid-cols-1 md:grid-cols-3 gap-y-1 grid-gutter-x">
                   <dt className="font-mono text-xs text-slate-500 dark:text-slate-400">
                     Event Format
                   </dt>
-                  <dd className="sm:col-span-2 font-medium text-slate-900 dark:text-white">
+                  <dd className="md:col-span-2 font-medium text-slate-900 dark:text-white">
                     {event.category}
                     {onlineEvent
                       ? ' · Online Session (No QR Check-In Required)'
@@ -710,20 +722,20 @@ export const EventDetailPage: React.FC = () => {
                   </dd>
                 </div>
 
-                <div className="py-3 grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-4">
+                <div className="py-3 grid grid-cols-1 md:grid-cols-3 gap-y-1 grid-gutter-x">
                   <dt className="font-mono text-xs text-slate-500 dark:text-slate-400">
                     Date &amp; Start Time
                   </dt>
-                  <dd className="sm:col-span-2 font-medium text-slate-900 dark:text-white tabular-nums">
+                  <dd className="md:col-span-2 font-medium text-slate-900 dark:text-white tabular-nums">
                     {formattedDate}
                   </dd>
                 </div>
 
-                <div className="py-3 grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-4">
+                <div className="py-3 grid grid-cols-1 md:grid-cols-3 gap-y-1 grid-gutter-x">
                   <dt className="font-mono text-xs text-slate-500 dark:text-slate-400">
                     {onlineEvent ? 'Online Platform' : 'Venue & Campus'}
                   </dt>
-                  <dd className="sm:col-span-2 text-slate-900 dark:text-white space-y-1">
+                  <dd className="md:col-span-2 text-slate-900 dark:text-white space-y-1">
                     <span className="font-medium block">{event.venue}</span>
                     {!onlineEvent && (
                       <span className="text-xs text-slate-500 dark:text-slate-400 block">
@@ -745,11 +757,11 @@ export const EventDetailPage: React.FC = () => {
                   </dd>
                 </div>
 
-                <div className="py-3 grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-4">
+                <div className="py-3 grid grid-cols-1 md:grid-cols-3 gap-y-1 grid-gutter-x">
                   <dt className="font-mono text-xs text-slate-500 dark:text-slate-400">
                     Eligibility &amp; Access
                   </dt>
-                  <dd className="sm:col-span-2 font-medium text-slate-900 dark:text-white">
+                  <dd className="md:col-span-2 font-medium text-slate-900 dark:text-white">
                     {event.membersOnly
                       ? 'Verified HRCC Paavai Student Members Only'
                       : 'Open to All Verified Paavai Engineering College Students'}
@@ -761,21 +773,21 @@ export const EventDetailPage: React.FC = () => {
                   </dd>
                 </div>
 
-                <div className="py-3 grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-4">
+                <div className="py-3 grid grid-cols-1 md:grid-cols-3 gap-y-1 grid-gutter-x">
                   <dt className="font-mono text-xs text-slate-500 dark:text-slate-400">
                     Seat Capacity
                   </dt>
-                  <dd className="sm:col-span-2 font-mono text-xs sm:text-sm text-slate-900 dark:text-white tabular-nums">
+                  <dd className="md:col-span-2 font-mono text-xs sm:text-sm text-slate-900 dark:text-white tabular-nums">
                     {regCount.toLocaleString()} reserved · {remainingSeats.toLocaleString()} remaining
                     (Capacity: {event.capacity.toLocaleString()})
                   </dd>
                 </div>
 
-                <div className="py-3 grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-4">
+                <div className="py-3 grid grid-cols-1 md:grid-cols-3 gap-y-1 grid-gutter-x">
                   <dt className="font-mono text-xs text-slate-500 dark:text-slate-400">
                     Attendance &amp; Rewards
                   </dt>
-                  <dd className="sm:col-span-2 text-slate-900 dark:text-white">
+                  <dd className="md:col-span-2 text-slate-900 dark:text-white">
                     {onlineEvent ? (
                       onlineAttendanceOpen ? (
                         <>
@@ -800,11 +812,11 @@ export const EventDetailPage: React.FC = () => {
                   </dd>
                 </div>
 
-                <div className="py-3 grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-4">
+                <div className="py-3 grid grid-cols-1 md:grid-cols-3 gap-y-1 grid-gutter-x">
                   <dt className="font-mono text-xs text-slate-500 dark:text-slate-400">
                     Event Reference ID
                   </dt>
-                  <dd className="sm:col-span-2 font-mono text-xs text-slate-600 dark:text-slate-300">
+                  <dd className="md:col-span-2 font-mono text-xs text-slate-600 dark:text-slate-300">
                     {event.id}
                   </dd>
                 </div>
@@ -813,7 +825,7 @@ export const EventDetailPage: React.FC = () => {
 
             {/* Event Brochure / Schedule Attachment */}
             {event.documentUrl && (
-              <div className="pt-6 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="pt-stack border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="space-y-0.5">
                   <p className="font-mono text-xs font-semibold text-slate-900 dark:text-white">
                     Official Event Brochure &amp; Schedule
@@ -837,7 +849,7 @@ export const EventDetailPage: React.FC = () => {
 
           {/* 02. Unstop Integration Block (when linked) */}
           {event.unstopUrl && (
-            <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] p-6 sm:p-8 space-y-5">
+            <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] card-pad-lg stack-y-sm">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="space-y-1">
                   <p className="font-mono text-xs font-semibold text-sky-700 dark:text-sky-400">
@@ -885,7 +897,7 @@ export const EventDetailPage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4 border-t border-slate-200 dark:border-slate-800">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 grid-gutter pt-4 border-t border-slate-200 dark:border-slate-800">
                 <div>
                   <p className="text-xs font-mono text-slate-500 dark:text-slate-400 flex items-center gap-1">
                     <Users className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" aria-hidden="true" />
@@ -949,12 +961,12 @@ export const EventDetailPage: React.FC = () => {
           )}
 
           {/* 03. Participation & Attendance Workflow */}
-          <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] p-6 sm:p-8 space-y-5">
+          <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] card-pad-lg stack-y-sm">
             <h2 className="font-mono text-base font-bold text-slate-900 dark:text-white">
               How Participation Works
             </h2>
             {onlineEvent ? (
-              <ol className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <ol className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 grid-gutter">
                 <li className="space-y-1.5">
                   <p className="font-mono text-xs font-bold text-[#009942] dark:text-[#00EA64]">
                     01. RSVP Online
@@ -986,7 +998,7 @@ export const EventDetailPage: React.FC = () => {
                 </li>
               </ol>
             ) : (
-              <ol className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <ol className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 grid-gutter">
                 <li className="space-y-1.5">
                   <p className="font-mono text-xs font-bold text-[#009942] dark:text-[#00EA64]">
                     01. Reserve Seat &amp; Receive QR
@@ -1019,7 +1031,7 @@ export const EventDetailPage: React.FC = () => {
           </section>
 
           {/* 04. Event Host & Organizing Chapter */}
-          <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] p-6 sm:p-8 space-y-4">
+          <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] card-pad-lg space-y-4">
             <h2 className="font-mono text-base font-bold text-slate-900 dark:text-white">
               Event Organizer &amp; Contact
             </h2>
@@ -1068,7 +1080,7 @@ export const EventDetailPage: React.FC = () => {
 
           {/* 05. Award Winners & Recognitions (if issued) */}
           {awardWinners.length > 0 && (
-            <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] p-6 sm:p-8 space-y-4">
+            <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] card-pad-lg space-y-4">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="font-mono text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
                   <Trophy className="w-4 h-4 text-[#009942] dark:text-[#00EA64]" aria-hidden="true" />
@@ -1112,7 +1124,7 @@ export const EventDetailPage: React.FC = () => {
 
           {/* 06. Organizer / Admin Operations Panel (Visible ONLY to Campus Crew & Campus Lead) */}
           {isCrewOrLead && (
-            <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] p-6 sm:p-8 space-y-5">
+            <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] card-pad-lg stack-y-sm">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="space-y-0.5">
                   <p className="font-mono text-xs font-semibold text-[#009942] dark:text-[#00EA64] inline-flex items-center gap-1.5">
@@ -1149,7 +1161,7 @@ export const EventDetailPage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4 border-t border-slate-200 dark:border-slate-800 font-mono">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 grid-gutter pt-4 border-t border-slate-200 dark:border-slate-800 font-mono">
                 <div>
                   <p className="text-xs text-slate-500 dark:text-slate-400">Portal Regs</p>
                   <p className="mt-1 text-xl font-bold tabular-nums text-slate-900 dark:text-white">
@@ -1236,7 +1248,7 @@ export const EventDetailPage: React.FC = () => {
               aria-label="Event attendee roster"
               className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] overflow-hidden"
             >
-              <div className="p-6 border-b border-slate-200 dark:border-slate-800 space-y-4">
+              <div className="card-pad border-b border-slate-200 dark:border-slate-800 space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div className="space-y-0.5">
                     <p className="font-mono text-xs font-semibold text-[#009942] dark:text-[#00EA64]">
@@ -1280,11 +1292,11 @@ export const EventDetailPage: React.FC = () => {
                 <table className="w-full text-left border-collapse text-sm">
                   <thead>
                     <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0E141C] text-xs font-mono text-slate-500 dark:text-slate-400">
-                      <th className="py-3 px-4 font-semibold">Attendee</th>
-                      <th className="py-3 px-4 font-semibold">Register No.</th>
-                      <th className="py-3 px-4 font-semibold">Dept &amp; Year</th>
-                      <th className="py-3 px-4 font-semibold">Status</th>
-                      <th className="py-3 px-4 font-semibold text-right">Crew Actions</th>
+                      <th className="py-3 px-4 font-semibold whitespace-nowrap">Attendee</th>
+                      <th className="py-3 px-4 font-semibold whitespace-nowrap">Register No.</th>
+                      <th className="py-3 px-4 font-semibold whitespace-nowrap">Dept &amp; Year</th>
+                      <th className="py-3 px-4 font-semibold whitespace-nowrap">Status</th>
+                      <th className="py-3 px-4 font-semibold text-right whitespace-nowrap">Crew Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
@@ -1292,7 +1304,7 @@ export const EventDetailPage: React.FC = () => {
                       <tr>
                         <td
                           colSpan={5}
-                          className="py-10 px-4 text-center text-xs font-mono text-slate-500 dark:text-slate-400 space-y-3"
+                          className="space-section-y-sm px-4 text-center text-xs font-mono text-slate-500 dark:text-slate-400 space-y-3"
                         >
                           <p>
                             {eventRegs.length === 0
@@ -1436,8 +1448,8 @@ export const EventDetailPage: React.FC = () => {
         </div>
 
         {/* Right Sticky Registration, Entry Pass QR & E-Certificate Sidebar (4 cols) */}
-        <aside className="lg:col-span-4 lg:sticky lg:top-20 space-y-5">
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] p-6 space-y-5">
+        <aside className="lg:col-span-4 lg:sticky lg:top-20 stack-y-sm">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] card-pad stack-y-sm">
             {/* Registration Status Header */}
             <div className="space-y-1.5">
               <p className="font-mono text-xs font-semibold text-[#009942] dark:text-[#00EA64]">
@@ -1624,7 +1636,7 @@ export const EventDetailPage: React.FC = () => {
                   <p className="text-xs font-mono text-[#009942] dark:text-[#00EA64] font-semibold">
                     E-Certificate Issued ({myCertificate.certId})
                   </p>
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-1 md:grid-cols-2 grid-gutter-sm">
                     <button
                       type="button"
                       onClick={() => handleDownloadCert(myCertificate)}
@@ -1662,51 +1674,54 @@ export const EventDetailPage: React.FC = () => {
 
       {/* More Campus Events */}
       {relatedEvents.length > 0 && (
-        <section className="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="font-mono text-base font-bold text-slate-900 dark:text-white">
-              More Campus Events
-            </h2>
-            <Link
-              to="/events"
-              className="text-xs font-mono text-[#009942] dark:text-[#00EA64] hover:underline whitespace-nowrap shrink-0"
-            >
-              View All Events →
-            </Link>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {relatedEvents.map((rel) => (
+        <>
+          <SectionDivider contained={false} spacing="compact" />
+          <section className="space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="font-mono text-base font-bold text-slate-900 dark:text-white">
+                More Campus Events
+              </h2>
               <Link
-                key={rel.id}
-                to={`/events/${encodeURIComponent(rel.id)}`}
-                className="group rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] hover:border-[#00EA64]/60 transition-colors flex flex-col"
+                to="/events"
+                className="interactive-transition text-xs font-mono text-[#009942] dark:text-[#00EA64] hover:underline whitespace-nowrap shrink-0"
               >
-                <div className="aspect-[16/9] bg-slate-900 overflow-hidden">
-                  <SafeImage
-                    src={rel.bannerImage}
-                    alt={rel.title}
-                    className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-200"
-                    fallbackTitle={rel.title}
-                  />
-                </div>
-                <div className="p-4 space-y-1.5 flex-1">
-                  <p className="font-mono text-[11px] text-[#009942] dark:text-[#00EA64]">
-                    {rel.category} ·{' '}
-                    {new Date(rel.dateISO).toLocaleDateString('en-IN', {
-                      day: 'numeric',
-                      month: 'short',
-                      year: 'numeric',
-                    })}
-                  </p>
-                  <h3 className="font-mono text-sm font-bold text-slate-900 dark:text-white group-hover:text-[#009942] dark:group-hover:text-[#00EA64] transition-colors line-clamp-2">
-                    {rel.title}
-                  </h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 truncate">{rel.venue}</p>
-                </div>
+                View All Events →
               </Link>
-            ))}
-          </div>
-        </section>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 grid-gutter">
+              {relatedEvents.map((rel) => (
+                <Link
+                  key={rel.id}
+                  to={`/events/${encodeURIComponent(rel.id)}`}
+                  className="interactive-card group rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] flex flex-col"
+                >
+                  <div className="aspect-[16/9] bg-slate-900 overflow-hidden">
+                    <SafeImage
+                      src={rel.bannerImage}
+                      alt={rel.title}
+                      className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-200"
+                      fallbackTitle={rel.title}
+                    />
+                  </div>
+                  <div className="p-4 space-y-1.5 flex-1">
+                    <p className="font-mono text-[11px] text-[#009942] dark:text-[#00EA64]">
+                      {rel.category} ·{' '}
+                      {new Date(rel.dateISO).toLocaleDateString('en-IN', {
+                        day: 'numeric',
+                        month: 'short',
+                        year: 'numeric',
+                      })}
+                    </p>
+                    <h3 className="interactive-transition font-mono text-sm font-bold text-slate-900 dark:text-white group-hover:text-[#009942] dark:group-hover:text-[#00EA64] line-clamp-2">
+                      {rel.title}
+                    </h3>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 truncate">{rel.venue}</p>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </section>
+        </>
       )}
 
       {/* Modals */}

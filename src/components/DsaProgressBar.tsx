@@ -28,7 +28,7 @@ export const DsaProgressBar: React.FC<DsaProgressBarProps> = ({
   return (
     <section
       aria-labelledby="dsa-progress-heading"
-      className="p-5 sm:p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] space-y-4"
+      className="card-pad rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] space-y-4"
     >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div className="space-y-0.5">

@@ -78,7 +78,7 @@ export const EventCountdownTimer: React.FC<EventCountdownTimerProps> = ({
   return (
     <section
       aria-label={`Time remaining until event starts on ${formattedStartDate}`}
-      className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] px-5 py-4 sm:px-6 sm:py-5 flex flex-col md:flex-row md:items-center justify-between gap-4"
+      className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] card-pad flex flex-col md:flex-row md:items-center justify-between gap-4"
     >
       <div className="space-y-1 min-w-0">
         <p
@@ -108,17 +108,17 @@ export const EventCountdownTimer: React.FC<EventCountdownTimerProps> = ({
       {/* Live 4-Unit Monospace Tabular Countdown */}
       <div
         aria-live="off"
-        className="grid grid-cols-4 divide-x divide-slate-200 dark:divide-slate-800 border-t md:border-t-0 pt-3 md:pt-0 shrink-0"
+        className="w-full md:w-auto grid grid-cols-4 divide-x divide-slate-200 dark:divide-slate-800 border-t border-slate-200 dark:border-slate-800 md:border-t-0 pt-3 md:pt-0 shrink-0"
       >
         {units.map((unit, idx) => (
           <div
             key={unit.label}
-            className={`px-3 sm:px-4 text-center min-w-[4rem] sm:min-w-[4.75rem] ${
+            className={`px-2 sm:px-4 text-center min-w-0 md:min-w-[4.5rem] ${
               idx === 0 ? 'pl-0 md:pl-4' : ''
             } ${idx === units.length - 1 ? 'pr-0' : ''}`}
           >
             <p
-              className={`font-mono text-2xl sm:text-3xl font-bold tabular-nums leading-none ${
+              className={`font-mono text-xl sm:text-3xl font-bold tabular-nums leading-none ${
                 idx === units.length - 1
                   ? isUnder24Hours
                     ? 'text-amber-700 dark:text-amber-400'

@@ -104,7 +104,7 @@ export const EmailDeliveryFaq: React.FC = () => {
   return (
     <section
       aria-labelledby="email-delivery-faq-heading"
-      className="pt-8 border-t border-slate-200 dark:border-slate-800 space-y-8"
+      className="pt-stack border-t border-slate-200 dark:border-slate-800 stack-y"
     >
       <div className="max-w-3xl space-y-2">
         <p className="font-mono text-xs font-semibold text-[#009942] dark:text-[#00EA64] flex items-center gap-1.5">
@@ -123,41 +123,50 @@ export const EmailDeliveryFaq: React.FC = () => {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 grid-gutter items-stretch">
         {/* Left: Delivery Troubleshooting Accordion */}
-        <div className="lg:col-span-6 divide-y divide-slate-200 dark:divide-slate-800 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821]">
-          {DELIVERY_FAQ_ITEMS.map((item) => {
-            const isOpen = openDeliveryId === item.id;
-            return (
-              <div key={item.id} className="p-5">
-                <button
-                  type="button"
-                  aria-expanded={isOpen}
-                  onClick={() => setOpenDeliveryId(isOpen ? null : item.id)}
-                  className="w-full flex items-center justify-between gap-4 text-left"
-                >
-                  <span className="font-mono text-sm font-semibold text-slate-900 dark:text-white">
-                    {item.question}
-                  </span>
-                  <ChevronDown
-                    className={`w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200 ${
-                      isOpen ? 'rotate-180 text-[#00EA64]' : ''
-                    }`}
-                    aria-hidden="true"
-                  />
-                </button>
-                {isOpen && (
-                  <p className="mt-3 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                    {item.answer}
-                  </p>
-                )}
-              </div>
-            );
-          })}
+        <div className="lg:col-span-6 min-w-0 h-full flex flex-col justify-between rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821]">
+          <div className="divide-y divide-slate-200 dark:divide-slate-800">
+            {DELIVERY_FAQ_ITEMS.map((item) => {
+              const isOpen = openDeliveryId === item.id;
+              return (
+                <div key={item.id} className="card-pad">
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpenDeliveryId(isOpen ? null : item.id)}
+                    className="w-full min-h-[44px] flex items-center justify-between gap-4 text-left"
+                  >
+                    <span className="font-mono text-sm font-semibold text-slate-900 dark:text-white">
+                      {item.question}
+                    </span>
+                    <ChevronDown
+                      className={`w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200 ${
+                        isOpen ? 'rotate-180 text-[#00EA64]' : ''
+                      }`}
+                      aria-hidden="true"
+                    />
+                  </button>
+                  {isOpen && (
+                    <p className="mt-3 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                      {item.answer}
+                    </p>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+          <div className="card-pad border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B0F14]/50 rounded-b-xl">
+            <p className="font-mono text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+              Still not receiving emails? Use the provider whitelisting guide on the right to add{' '}
+              <span className="text-slate-700 dark:text-slate-200 break-all">{senderAddress}</span>{' '}
+              to your Safe Senders list, then wait 60 seconds before requesting a new link.
+            </p>
+          </div>
         </div>
 
         {/* Right: Provider Whitelisting Instructions (Gmail / Outlook / Yahoo) */}
-        <div className="lg:col-span-6 p-6 sm:p-7 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] space-y-5">
+        <div className="lg:col-span-6 min-w-0 h-full flex flex-col justify-between card-pad rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] stack-y-sm">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="space-y-0.5">
               <h3 className="font-mono text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">

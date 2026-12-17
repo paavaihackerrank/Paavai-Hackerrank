@@ -17,6 +17,7 @@ import { useApp } from '../context/AppContext';
 import { CAMPUS_LEAD_EMAIL } from '../lib/firebase';
 import firebaseAppletConfig from '../../firebase-applet-config.json';
 import { PageSeo } from '../components/PageSeo';
+import { SkeletonLoader } from '../components/SkeletonLoader';
 
 export const EmailDebugPage: React.FC = () => {
   const {
@@ -129,14 +130,14 @@ export const EmailDebugPage: React.FC = () => {
   }, [emailSendAttempts]);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 space-y-8">
+    <div className="page-shell">
       <PageSeo
         title="Email Delivery Diagnostics"
         description="Campus Lead Firebase email delivery diagnostics and template preview."
         noIndex
       />
       {/* Header */}
-      <header className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-6">
+      <header className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-stack-sm">
         <div className="space-y-1.5">
           <Link
             to="/dashboard/lead"
@@ -173,7 +174,7 @@ export const EmailDebugPage: React.FC = () => {
       </header>
 
       {/* Summary KPIs */}
-      <section className="grid grid-cols-2 lg:grid-cols-5 gap-4">
+      <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 grid-gutter">
         <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821]">
           <p className="text-xs font-mono text-slate-500 dark:text-slate-400">Total Logged</p>
           <p className="font-mono text-2xl font-bold tabular-nums text-slate-900 dark:text-white mt-1">
@@ -210,7 +211,7 @@ export const EmailDebugPage: React.FC = () => {
 
       {/* Filters & Logs Table */}
       <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] overflow-hidden">
-        <div className="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="card-pad border-b border-slate-200 dark:border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
             {(
               [
@@ -276,8 +277,14 @@ export const EmailDebugPage: React.FC = () => {
           </div>
         </div>
 
-        {filteredLogs.length === 0 ? (
-          <div className="p-10 text-center space-y-2">
+        {refreshing ? (
+          <SkeletonLoader
+            variant="table"
+            rows={5}
+            label="Refreshing email delivery logs..."
+          />
+        ) : filteredLogs.length === 0 ? (
+          <div className="card-pad-lg space-section-y-sm text-center space-y-2">
             <Mail className="w-7 h-7 text-slate-400 mx-auto" aria-hidden="true" />
             <p className="font-mono text-sm font-semibold text-slate-800 dark:text-slate-200">
               No emailSendAttempts records match these filters
@@ -384,8 +391,8 @@ export const EmailDebugPage: React.FC = () => {
       </section>
 
       {/* Firebase Console Email Template & Custom Action URL Verification Guide */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-7 p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] space-y-5">
+      <section className="grid grid-cols-1 lg:grid-cols-12 grid-gutter">
+        <div className="lg:col-span-7 min-w-0 card-pad rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] stack-y-sm">
           <div className="space-y-1">
             <p className="font-mono text-xs font-semibold uppercase tracking-wide text-[#009942] dark:text-[#00EA64]">
               Firebase Console · Password Reset Template &amp; Action URL
@@ -425,27 +432,27 @@ export const EmailDebugPage: React.FC = () => {
               </button>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-[#0B0F14] border border-slate-200 dark:border-slate-800 space-y-1">
+            <div className="grid grid-cols-1 md:grid-cols-2 grid-gutter">
+              <div className="min-w-0 p-3.5 rounded-lg bg-slate-50 dark:bg-[#0B0F14] border border-slate-200 dark:border-slate-800 space-y-1">
                 <p className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
                   Sender Name &amp; Default From
                 </p>
                 <p className="font-mono font-semibold text-slate-900 dark:text-white">
                   HackerRank Campus Crew – Paavai
                 </p>
-                <p className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
+                <p className="font-mono text-[11px] text-slate-500 dark:text-slate-400 break-all">
                   noreply@{firebaseAppletConfig.authDomain}
                 </p>
               </div>
 
-              <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-[#0B0F14] border border-slate-200 dark:border-slate-800 space-y-1">
+              <div className="min-w-0 p-3.5 rounded-lg bg-slate-50 dark:bg-[#0B0F14] border border-slate-200 dark:border-slate-800 space-y-1">
                 <p className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
                   Reply-To Address
                 </p>
-                <p className="font-mono font-semibold text-slate-900 dark:text-white">
+                <p className="font-mono font-semibold text-slate-900 dark:text-white break-all">
                   hackerrankcrew@paavai.edu.in
                 </p>
-                <p className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
+                <p className="font-mono text-[11px] text-slate-500 dark:text-slate-400 break-all">
                   Authorized host: {hostname}
                 </p>
               </div>
@@ -521,7 +528,7 @@ export const EmailDebugPage: React.FC = () => {
 
               {templateViewMode === 'preview' ? (
                 <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] overflow-hidden shadow-sm">
-                  <div className="bg-[#0B0F14] px-5 py-4 border-b-2 border-[#00EA64]">
+                  <div className="bg-[#0B0F14] card-px py-4 border-b-2 border-[#00EA64]">
                     <p className="font-mono text-[11px] font-bold text-[#00EA64]">
                       HRCC PAAVAI
                     </p>
@@ -529,7 +536,7 @@ export const EmailDebugPage: React.FC = () => {
                       Password Reset Request
                     </p>
                   </div>
-                  <div className="p-5 space-y-3 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                  <div className="card-pad space-y-3 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
                     <p>Hello,</p>
                     <p>
                       We received a request to reset the password for your{' '}
@@ -548,12 +555,12 @@ export const EmailDebugPage: React.FC = () => {
                       password, you can safely ignore this email.
                     </p>
                   </div>
-                  <div className="px-5 py-3 bg-slate-50 dark:bg-[#0B0F14] border-t border-slate-200 dark:border-slate-800 text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                  <div className="card-px py-3 bg-slate-50 dark:bg-[#0B0F14] border-t border-slate-200 dark:border-slate-800 text-[11px] font-mono text-slate-500 dark:text-slate-400">
                     HackerRank Campus Crew · Paavai Engineering College · Namakkal
                   </div>
                 </div>
               ) : (
-                <pre className="p-2.5 rounded bg-slate-100 dark:bg-[#121821] font-mono text-[11px] text-slate-700 dark:text-slate-300 overflow-x-auto whitespace-pre-wrap">
+                <pre className="p-2.5 rounded bg-slate-100 dark:bg-[#121821] font-mono text-[11px] text-slate-700 dark:text-slate-300 overflow-x-auto whitespace-pre-wrap break-all">
                   {recommendedPasswordResetBody}
                 </pre>
               )}
@@ -561,7 +568,7 @@ export const EmailDebugPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="lg:col-span-5 p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] space-y-4 h-fit">
+        <div className="lg:col-span-5 min-w-0 card-pad rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] space-y-4 h-fit">
           <h2 className="font-mono text-lg font-bold text-slate-900 dark:text-white">
             Why Reset Emails Fail to Arrive
           </h2>

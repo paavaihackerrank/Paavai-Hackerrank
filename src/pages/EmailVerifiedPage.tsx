@@ -15,13 +15,13 @@ export const EmailVerifiedPage: React.FC = () => {
     currentRole !== 'outsider' ? getDashboardPath(currentRole) : '/login';
 
   return (
-    <div className="max-w-xl mx-auto px-4 sm:px-6 py-16">
+    <div className="max-w-xl mx-auto px-[var(--space-container-x)] space-section-y">
       <PageSeo
         title="Email Verified"
         description="Your HackerRank Campus Crew – Paavai Engineering College email address is verified."
         noIndex
       />
-      <div className="p-7 sm:p-9 rounded-2xl border border-[#00EA64]/40 bg-white dark:bg-[#121821] space-y-6">
+      <div className="card-pad-lg rounded-2xl border border-[#00EA64]/40 bg-white dark:bg-[#121821] stack-y-sm">
         <div className="w-12 h-12 rounded-xl bg-[#00EA64]/15 border border-[#00EA64]/40 flex items-center justify-center text-[#009942] dark:text-[#00EA64]">
           <CheckCircle2 className="w-6 h-6" aria-hidden="true" />
         </div>
@@ -52,7 +52,7 @@ export const EmailVerifiedPage: React.FC = () => {
         <div className="flex flex-wrap items-center gap-3 pt-2">
           <Link
             to={isSignedInVerified ? dashboardPath : '/login'}
-            className="px-5 py-2.5 rounded-lg text-sm font-semibold bg-[#00EA64] text-[#0B0F14] hover:bg-[#00d35a] transition-colors inline-flex items-center gap-2"
+            className="h-10 px-5 rounded-lg text-sm font-semibold border border-transparent bg-[#00EA64] text-[#0B0F14] hover:bg-[#00d35a] transition-colors inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0"
           >
             <span>
               {isSignedInVerified ? 'Go to My Dashboard' : 'Sign In to Continue'}
@@ -62,7 +62,7 @@ export const EmailVerifiedPage: React.FC = () => {
 
           <Link
             to="/resources"
-            className="px-4 py-2.5 rounded-lg text-sm font-medium border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:border-[#00EA64] transition-colors inline-flex items-center gap-2"
+            className="h-10 px-4 rounded-lg text-sm font-medium border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:border-[#00EA64] transition-colors inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0"
           >
             <BookOpen className="w-4 h-4" aria-hidden="true" />
             <span>Learning Roadmap</span>
@@ -70,7 +70,7 @@ export const EmailVerifiedPage: React.FC = () => {
 
           <Link
             to="/events"
-            className="px-4 py-2.5 rounded-lg text-sm font-medium border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:border-[#00EA64] transition-colors inline-flex items-center gap-2"
+            className="h-10 px-4 rounded-lg text-sm font-medium border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:border-[#00EA64] transition-colors inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0"
           >
             <Calendar className="w-4 h-4" aria-hidden="true" />
             <span>Browse Events</span>

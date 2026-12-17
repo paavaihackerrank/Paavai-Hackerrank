@@ -10,9 +10,11 @@ import {
 } from 'recharts';
 import { BarChart3, QrCode } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { SkeletonLoader } from './SkeletonLoader';
 
 export interface DashboardWidgetProps {
   onOpenCheckIns?: () => void;
+  loading?: boolean;
 }
 
 interface MonthlyAttendanceDatum {
@@ -88,8 +90,11 @@ const AttendanceTooltip: React.FC<CustomTooltipProps> = ({ active, payload }) =>
   );
 };
 
-export const DashboardWidget: React.FC<DashboardWidgetProps> = ({ onOpenCheckIns }) => {
-  const { events, eventCheckIns, registrations } = useApp();
+export const DashboardWidget: React.FC<DashboardWidgetProps> = ({
+  onOpenCheckIns,
+  loading = false,
+}) => {
+  const { authReady, events, eventCheckIns, registrations } = useApp();
   const [seriesMode, setSeriesMode] = useState<ChartSeriesMode>('attendance');
 
   const { chartData, totalAttendance, totalRegistrations, peakMonth, avgMonthly } = useMemo(() => {
@@ -165,10 +170,14 @@ export const DashboardWidget: React.FC<DashboardWidgetProps> = ({ onOpenCheckIns
   const hasAnySeriesData =
     seriesMode === 'attendance' ? totalAttendance > 0 : totalAttendance > 0 || totalRegistrations > 0;
 
+  if (loading || !authReady) {
+    return <SkeletonLoader variant="widget" label="Loading attendance chart..." />;
+  }
+
   return (
     <section
       aria-label="Event attendance over the last 6 months"
-      className="w-full h-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] p-5 sm:p-6 flex flex-col justify-between gap-5"
+      className="w-full h-full min-w-0 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] card-pad flex flex-col justify-between grid-gutter"
     >
       {/* Header Row */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -210,7 +219,7 @@ export const DashboardWidget: React.FC<DashboardWidgetProps> = ({ onOpenCheckIns
         <div
           role="group"
           aria-label="Chart metric view"
-          className="inline-flex items-center gap-1 p-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B0F14] self-start sm:self-auto shrink-0"
+          className="inline-flex max-w-full overflow-x-auto items-center gap-1 p-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B0F14] self-start sm:self-auto shrink-0"
         >
           <button
             type="button"
@@ -240,11 +249,11 @@ export const DashboardWidget: React.FC<DashboardWidgetProps> = ({ onOpenCheckIns
       </div>
 
       {/* Bar Chart Viewport */}
-      <div className="w-full h-60">
+      <div className="w-full h-60 min-w-0">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart
             data={chartData}
-            margin={{ top: 8, right: 12, left: -16, bottom: 0 }}
+            margin={{ top: 8, right: 8, left: -18, bottom: 0 }}
             barGap={6}
           >
             <CartesianGrid

@@ -56,6 +56,7 @@ import { CertificatesManagerPanel } from '../components/CertificatesManagerPanel
 import { DashboardWidget, MemberCheckInSummaryWidget } from '../components/DashboardWidget';
 import { AttendanceCsvExportModal } from '../components/AttendanceCsvExportModal';
 import { PageSeo } from '../components/PageSeo';
+import { SkeletonLoader } from '../components/SkeletonLoader';
 
 type DashboardTab =
   | 'members'
@@ -73,6 +74,7 @@ type DashboardTab =
 
 export const CrewDashboardPage: React.FC<{ mode?: 'lead' | 'crew' }> = ({ mode }) => {
   const {
+    authReady,
     currentUser,
     can,
     users,
@@ -544,14 +546,23 @@ export const CrewDashboardPage: React.FC<{ mode?: 'lead' | 'crew' }> = ({ mode }
     return 'text-red-600 dark:text-red-400';
   };
 
+  if (!authReady) {
+    return (
+      <SkeletonLoader
+        variant="dashboard"
+        label={isLead ? 'Loading lead dashboard...' : 'Loading crew dashboard...'}
+      />
+    );
+  }
+
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 space-y-8">
+    <div className="page-shell">
       <PageSeo
         title={`${isLead ? 'Lead Dashboard' : 'Crew Dashboard'} – ${activeClusterAndItem.item.label}`}
         description="Campus Lead and Crew operations console for managing HackerRank Campus Crew events, members, and announcements."
         noIndex
       />
-      <header className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-6">
+      <header className="flex flex-col md:flex-row md:items-end justify-between grid-gutter border-b border-slate-200 dark:border-slate-800 pb-stack-sm">
         <div className="space-y-1.5">
           <p className="font-mono text-xs font-semibold text-[#009942] dark:text-[#00EA64]">
             Operations Console · {isLead ? 'Campus Lead Access' : 'Campus Crew Member Access'}
@@ -566,28 +577,8 @@ export const CrewDashboardPage: React.FC<{ mode?: 'lead' | 'crew' }> = ({ mode }
           </p>
         </div>
 
-        {/* Summary Metrics & Admin Export Controls */}
-        <div className="flex flex-wrap items-center gap-4 sm:gap-6 text-xs font-mono shrink-0">
-          <div>
-            <p className="text-slate-500 dark:text-slate-400">Approved Events</p>
-            <p className="text-lg font-bold tabular-nums text-slate-900 dark:text-white">
-              {events.filter((e) => e.status === 'approved').length}
-            </p>
-          </div>
-          <div>
-            <p className="text-slate-500 dark:text-slate-400">Registrations</p>
-            <p className="text-lg font-bold tabular-nums text-slate-900 dark:text-white">
-              {registrations.length}
-            </p>
-          </div>
-          {isLead && (
-            <div>
-              <p className="text-slate-500 dark:text-slate-400">Pending Queue</p>
-              <p className="text-lg font-bold tabular-nums text-amber-600 dark:text-amber-400">
-                {totalPending}
-              </p>
-            </div>
-          )}
+        {/* Primary Action Controls */}
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           {can('canExportRegistrations') && (
             <button
               type="button"
@@ -595,7 +586,7 @@ export const CrewDashboardPage: React.FC<{ mode?: 'lead' | 'crew' }> = ({ mode }
                 setAttendanceExportEventId('all');
                 setAttendanceExportModalOpen(true);
               }}
-              className="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#00EA64] text-[#0B0F14] hover:bg-[#00d35a] transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+              className="h-9 px-3.5 rounded-lg text-xs font-semibold border border-transparent bg-[#00EA64] text-[#0B0F14] hover:bg-[#00d35a] transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
             >
               <Download className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Export Attendance CSV</span>
@@ -604,7 +595,7 @@ export const CrewDashboardPage: React.FC<{ mode?: 'lead' | 'crew' }> = ({ mode }
           {isLead && (
             <Link
               to="/debug/emails"
-              className="px-3 py-2 rounded-lg text-xs font-mono font-medium border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#121821] text-slate-700 dark:text-slate-200 hover:border-[#00EA64] transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+              className="h-9 px-3.5 rounded-lg text-xs font-mono font-medium border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#121821] text-slate-700 dark:text-slate-200 hover:border-[#00EA64] transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
             >
               <Mail className="w-3.5 h-3.5 text-[#009942] dark:text-[#00EA64]" aria-hidden="true" />
               <span>Email Debug Logs</span>
@@ -613,25 +604,64 @@ export const CrewDashboardPage: React.FC<{ mode?: 'lead' | 'crew' }> = ({ mode }
         </div>
       </header>
 
+      {/* Flat Chapter KPI Summary Strip */}
+      <section
+        aria-label="Chapter operations summary"
+        className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-slate-200 dark:divide-slate-800"
+      >
+        <div className="p-4 sm:px-5 space-y-1">
+          <p className="font-mono text-xs text-slate-500 dark:text-slate-400">Approved Events</p>
+          <p className="font-mono text-2xl font-bold tabular-nums text-slate-900 dark:text-white">
+            {events.filter((e) => e.status === 'approved').length}
+          </p>
+        </div>
+        <div className="p-4 sm:px-5 space-y-1 md:border-l lg:border-l-0 border-slate-200 dark:border-slate-800">
+          <p className="font-mono text-xs text-slate-500 dark:text-slate-400">Registrations</p>
+          <p className="font-mono text-2xl font-bold tabular-nums text-slate-900 dark:text-white">
+            {registrations.length}
+          </p>
+        </div>
+        <div className="p-4 sm:px-5 space-y-1">
+          <p className="font-mono text-xs text-slate-500 dark:text-slate-400">Verified Attendance</p>
+          <p className="font-mono text-2xl font-bold tabular-nums text-[#009942] dark:text-[#00EA64]">
+            {eventCheckIns.length}
+          </p>
+        </div>
+        <div className="p-4 sm:px-5 space-y-1 md:border-l lg:border-l-0 border-slate-200 dark:border-slate-800">
+          <p className="font-mono text-xs text-slate-500 dark:text-slate-400">
+            {isLead ? 'Pending Queue' : 'Total Events'}
+          </p>
+          <p
+            className={`font-mono text-2xl font-bold tabular-nums ${
+              isLead && totalPending > 0
+                ? 'text-amber-600 dark:text-amber-400'
+                : 'text-slate-900 dark:text-white'
+            }`}
+          >
+            {isLead ? totalPending : events.length}
+          </p>
+        </div>
+      </section>
+
       {/* Operations Analytics Row: Member Check-In Summary + 6-Month Event Attendance */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-stretch">
-        <div className="xl:col-span-5 flex">
+      <div className="grid grid-cols-1 xl:grid-cols-12 grid-gutter items-stretch">
+        <div className="xl:col-span-5 flex min-w-0">
           <MemberCheckInSummaryWidget
             isLead={isLead}
             onOpenCheckIns={() => setActiveTab('checkins')}
             onOpenMembers={isLead ? () => setActiveTab('members') : undefined}
           />
         </div>
-        <div className="xl:col-span-7 flex">
+        <div className="xl:col-span-7 flex min-w-0">
           <DashboardWidget onOpenCheckIns={() => setActiveTab('checkins')} />
         </div>
       </div>
 
       {/* Workspace Canvas: Clustered Left Sidebar + Active Panel */}
-      <div className="flex flex-col lg:flex-row items-start gap-6 xl:gap-8">
+      <div className="flex flex-col lg:flex-row items-start grid-gutter">
         <aside
           aria-label={isLead ? 'Lead dashboard feature clusters' : 'Crew dashboard feature clusters'}
-          className="w-full lg:w-64 xl:w-[268px] shrink-0 lg:sticky lg:top-20 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] p-3 sm:p-4"
+          className="w-full lg:w-[var(--spacing-sidebar-w)] shrink-0 lg:sticky lg:top-20 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] p-3 sm:p-4"
         >
           {/* Mobile Section Drawer Toggle */}
           <button
@@ -645,7 +675,7 @@ export const CrewDashboardPage: React.FC<{ mode?: 'lead' | 'crew' }> = ({ mode }
                 className="w-4 h-4 text-[#009942] dark:text-[#00EA64] shrink-0"
                 aria-hidden="true"
               />
-              <span className="font-mono text-xs text-slate-500 dark:text-slate-400 shrink-0">
+              <span className="hidden min-[400px]:inline font-mono text-xs text-slate-500 dark:text-slate-400 shrink-0">
                 {activeClusterAndItem.clusterTitle} ·
               </span>
               <span className="font-mono text-xs font-semibold text-slate-900 dark:text-white truncate">
@@ -774,10 +804,10 @@ export const CrewDashboardPage: React.FC<{ mode?: 'lead' | 'crew' }> = ({ mode }
 
       {/* TAB 1: EVENTS MANAGER */}
       {activeTab === 'events' && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <div className="grid grid-cols-1 xl:grid-cols-12 grid-gutter">
           <form
             onSubmit={handleEventSubmit}
-            className="lg:col-span-5 p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] space-y-4 h-fit"
+            className="xl:col-span-5 card-pad rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] space-y-4 h-fit"
           >
             <div className="flex items-center justify-between">
               <h2 className="font-mono text-base font-bold text-slate-900 dark:text-white">
@@ -864,7 +894,7 @@ export const CrewDashboardPage: React.FC<{ mode?: 'lead' | 'crew' }> = ({ mode }
                 className="w-full h-10 px-3 rounded-lg text-sm bg-slate-50 dark:bg-[#0B0F14] border border-slate-300 dark:border-slate-700"
               />
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 grid-gutter">
               <div>
                 <label className="block text-xs font-mono text-slate-500 dark:text-slate-400 mb-1">
                   Category
@@ -894,7 +924,7 @@ export const CrewDashboardPage: React.FC<{ mode?: 'lead' | 'crew' }> = ({ mode }
                 />
               </div>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 grid-gutter">
               <div>
                 <label
                   htmlFor="event-mode-select"
@@ -1101,13 +1131,13 @@ export const CrewDashboardPage: React.FC<{ mode?: 'lead' | 'crew' }> = ({ mode }
             </button>
           </form>
 
-          <div className="lg:col-span-7 space-y-3">
+          <div className="xl:col-span-7 space-y-3">
             <h2 className="font-mono text-base font-bold text-slate-900 dark:text-white">
               All Campus Events ({events.length})
             </h2>
             <div className="divide-y divide-slate-200 dark:divide-slate-800 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821]">
               {events.length === 0 ? (
-                <p className="p-6 text-xs text-slate-500 dark:text-slate-400">
+                <p className="card-pad text-xs text-slate-500 dark:text-slate-400">
                   No events created yet. Use the form to publish a new campus event.
                 </p>
               ) : (
@@ -1116,61 +1146,95 @@ export const CrewDashboardPage: React.FC<{ mode?: 'lead' | 'crew' }> = ({ mode }
                   const onlineEv = evEffectiveMode === 'online';
                   const onlineAttOn = isOnlineAttendanceEnabled(ev);
                   return (
-                  <div key={ev.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div className="min-w-0 space-y-1">
-                      <Link
-                        to={`/events/${encodeURIComponent(ev.id)}`}
-                        className="font-mono text-sm font-bold text-slate-900 dark:text-white hover:text-[#009942] dark:hover:text-[#00EA64] transition-colors truncate block"
-                      >
-                        {ev.title}
-                      </Link>
-                      <p className="text-xs text-slate-500 dark:text-slate-400">
-                        {ev.category} ·{' '}
-                        <span className="font-mono text-slate-700 dark:text-slate-300">
-                          {onlineEv ? 'Online' : evEffectiveMode === 'hybrid' ? 'Hybrid' : 'In-Person'}
-                        </span>
-                        {onlineEv && (
-                          <>
-                            {' '}·{' '}
-                            <span
-                              className={`font-mono ${
-                                onlineAttOn
-                                  ? 'text-[#009942] dark:text-[#00EA64] font-semibold'
-                                  : 'text-slate-500 dark:text-slate-400'
-                              }`}
-                            >
-                              {onlineAttOn ? 'Online Attendance On' : 'No QR Check-In'}
-                            </span>
-                          </>
-                        )}{' '}
-                        · {new Date(ev.dateISO).toLocaleDateString('en-IN')} · By{' '}
-                        {ev.createdByName} ·{' '}
-                        <span className={`font-mono font-semibold capitalize ${statusTextClass(ev.status)}`}>
-                          {ev.status}
-                        </span>
-                      </p>
-                      {ev.unstopUrl && (
-                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-mono text-sky-700 dark:text-sky-300">
-                          <span>
-                            Unstop Linked
-                            {ev.unstopRegistrationsCount !== undefined
-                              ? ` · ${ev.unstopRegistrationsCount.toLocaleString('en-IN')} registered`
-                              : ''}
+                  <div key={ev.id} className="p-4 space-y-3">
+                    {/* Top Tier: Event Info Left + Edit/Delete Right */}
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0 space-y-1">
+                        <Link
+                          to={`/events/${encodeURIComponent(ev.id)}`}
+                          className="font-mono text-sm font-bold text-slate-900 dark:text-white hover:text-[#009942] dark:hover:text-[#00EA64] transition-colors truncate block"
+                        >
+                          {ev.title}
+                        </Link>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                          {ev.category} ·{' '}
+                          <span className="font-mono text-slate-700 dark:text-slate-300">
+                            {onlineEv ? 'Online' : evEffectiveMode === 'hybrid' ? 'Hybrid' : 'In-Person'}
                           </span>
-                          {ev.unstopMode && <span>· {ev.unstopMode}</span>}
-                          <a
-                            href={ev.unstopUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 hover:underline"
+                          {onlineEv && (
+                            <>
+                              {' '}·{' '}
+                              <span
+                                className={`font-mono ${
+                                  onlineAttOn
+                                    ? 'text-[#009942] dark:text-[#00EA64] font-semibold'
+                                    : 'text-slate-500 dark:text-slate-400'
+                                }`}
+                              >
+                                {onlineAttOn ? 'Online Attendance On' : 'No QR Check-In'}
+                              </span>
+                            </>
+                          )}{' '}
+                          · {new Date(ev.dateISO).toLocaleDateString('en-IN')} · By{' '}
+                          {ev.createdByName} ·{' '}
+                          <span className={`font-mono font-semibold capitalize ${statusTextClass(ev.status)}`}>
+                            {ev.status}
+                          </span>
+                        </p>
+                        {ev.unstopUrl && (
+                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-mono text-sky-700 dark:text-sky-300">
+                            <span>
+                              Unstop Linked
+                              {ev.unstopRegistrationsCount !== undefined
+                                ? ` · ${ev.unstopRegistrationsCount.toLocaleString('en-IN')} registered`
+                                : ''}
+                            </span>
+                            {ev.unstopMode && <span>· {ev.unstopMode}</span>}
+                            <a
+                              href={ev.unstopUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 hover:underline"
+                            >
+                              <span>Open</span>
+                              <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                            </a>
+                          </div>
+                        )}
+                      </div>
+
+                      {can('canEditDeleteAnyEvent') && (
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => startEditEvent(ev)}
+                            aria-label={`Edit ${ev.title}`}
+                            className="p-2 rounded-md border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-[#00EA64]"
                           >
-                            <span>Open</span>
-                            <ExternalLink className="w-3 h-3" aria-hidden="true" />
-                          </a>
+                            <Edit3 className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => deleteEvent(ev.id)}
+                            aria-label={`Delete ${ev.title}`}
+                            className="p-2 rounded-md border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-red-500 hover:border-red-500/50"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
                         </div>
                       )}
                     </div>
-                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+
+                    {/* Bottom Tier: Dedicated Aligned Action Row */}
+                    <div className="pt-2.5 border-t border-slate-100 dark:border-slate-800/80 flex flex-wrap items-center gap-2">
+                      <Link
+                        to={`/events/${encodeURIComponent(ev.id)}`}
+                        title="Open dedicated Event Page"
+                        className="px-2.5 py-1.5 rounded-md border border-[#00EA64]/45 bg-[#00EA64]/10 text-[#009942] dark:text-[#00EA64] hover:bg-[#00EA64]/20 text-[11px] font-mono inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+                      >
+                        <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                        <span>Event Page</span>
+                      </Link>
                       {onlineEv && can('canEditDeleteAnyEvent') && (
                         <button
                           type="button"
@@ -1205,14 +1269,6 @@ export const CrewDashboardPage: React.FC<{ mode?: 'lead' | 'crew' }> = ({ mode }
                           </span>
                         </button>
                       )}
-                      <Link
-                        to={`/events/${encodeURIComponent(ev.id)}`}
-                        title="Open dedicated Event Page"
-                        className="px-2.5 py-1.5 rounded-md border border-[#00EA64]/45 bg-[#00EA64]/10 text-[#009942] dark:text-[#00EA64] hover:bg-[#00EA64]/20 text-[11px] font-mono inline-flex items-center gap-1 whitespace-nowrap shrink-0"
-                      >
-                        <ExternalLink className="w-3 h-3" aria-hidden="true" />
-                        <span>Event Page</span>
-                      </Link>
                       <button
                         type="button"
                         onClick={() =>
@@ -1254,7 +1310,7 @@ export const CrewDashboardPage: React.FC<{ mode?: 'lead' | 'crew' }> = ({ mode }
                             setSyncingEventId(null);
                           }}
                           title="Refresh live registrations & event details from Unstop"
-                          className="px-2.5 py-1.5 rounded-md border border-sky-500/40 bg-sky-500/10 text-sky-700 dark:text-sky-300 hover:bg-sky-500/20 disabled:opacity-50 text-[11px] font-mono inline-flex items-center gap-1"
+                          className="px-2.5 py-1.5 rounded-md border border-sky-500/40 bg-sky-500/10 text-sky-700 dark:text-sky-300 hover:bg-sky-500/20 disabled:opacity-50 text-[11px] font-mono inline-flex items-center gap-1 whitespace-nowrap shrink-0"
                         >
                           <RefreshCw
                             className={`w-3 h-3 ${syncingEventId === ev.id ? 'animate-spin' : ''}`}
@@ -1262,26 +1318,6 @@ export const CrewDashboardPage: React.FC<{ mode?: 'lead' | 'crew' }> = ({ mode }
                           />
                           <span>{syncingEventId === ev.id ? 'Syncing…' : 'Sync Unstop'}</span>
                         </button>
-                      )}
-                      {can('canEditDeleteAnyEvent') && (
-                        <>
-                          <button
-                            type="button"
-                            onClick={() => startEditEvent(ev)}
-                            aria-label={`Edit ${ev.title}`}
-                            className="p-2 rounded-md border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-[#00EA64]"
-                          >
-                            <Edit3 className="w-3.5 h-3.5" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => deleteEvent(ev.id)}
-                            aria-label={`Delete ${ev.title}`}
-                            className="p-2 rounded-md border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-red-500 hover:border-red-500/50"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        </>
                       )}
                     </div>
                   </div>
@@ -1295,10 +1331,10 @@ export const CrewDashboardPage: React.FC<{ mode?: 'lead' | 'crew' }> = ({ mode }
 
       {/* TAB 2: ANNOUNCEMENTS */}
       {activeTab === 'announcements' && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <div className="grid grid-cols-1 xl:grid-cols-12 grid-gutter">
           <form
             onSubmit={handleAnnouncementSubmit}
-            className="lg:col-span-5 p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] space-y-4 h-fit"
+            className="xl:col-span-5 card-pad rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] space-y-4 h-fit"
           >
             <h2 className="font-mono text-base font-bold text-slate-900 dark:text-white">
               Post Announcement
@@ -1357,13 +1393,13 @@ export const CrewDashboardPage: React.FC<{ mode?: 'lead' | 'crew' }> = ({ mode }
             </button>
           </form>
 
-          <div className="lg:col-span-7 space-y-3">
+          <div className="xl:col-span-7 space-y-3">
             <h2 className="font-mono text-base font-bold text-slate-900 dark:text-white">
               Announcement Feed ({announcements.length})
             </h2>
             <div className="divide-y divide-slate-200 dark:divide-slate-800 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821]">
               {announcements.length === 0 ? (
-                <p className="p-6 text-xs text-slate-500 dark:text-slate-400">
+                <p className="card-pad text-xs text-slate-500 dark:text-slate-400">
                   No announcements posted yet.
                 </p>
               ) : (
@@ -1401,10 +1437,10 @@ export const CrewDashboardPage: React.FC<{ mode?: 'lead' | 'crew' }> = ({ mode }
 
       {/* TAB 3: GALLERY MANAGER */}
       {activeTab === 'gallery' && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <div className="grid grid-cols-1 xl:grid-cols-12 grid-gutter">
           <form
             onSubmit={handleGallerySubmit}
-            className="lg:col-span-5 p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] space-y-4 h-fit"
+            className="xl:col-span-5 card-pad rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] space-y-4 h-fit"
           >
             <h2 className="font-mono text-base font-bold text-slate-900 dark:text-white">
               Upload Gallery Photo
@@ -1491,9 +1527,9 @@ export const CrewDashboardPage: React.FC<{ mode?: 'lead' | 'crew' }> = ({ mode }
             </button>
           </form>
 
-          <div className="lg:col-span-7 divide-y divide-slate-200 dark:divide-slate-800 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] h-fit">
+          <div className="xl:col-span-7 divide-y divide-slate-200 dark:divide-slate-800 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] h-fit">
             {gallery.length === 0 ? (
-              <p className="p-6 text-xs text-slate-500 dark:text-slate-400">
+              <p className="card-pad text-xs text-slate-500 dark:text-slate-400">
                 No gallery photos uploaded yet.
               </p>
             ) : (
@@ -1526,10 +1562,10 @@ export const CrewDashboardPage: React.FC<{ mode?: 'lead' | 'crew' }> = ({ mode }
 
       {/* TAB 4: RESOURCES MANAGER */}
       {activeTab === 'resources' && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <div className="grid grid-cols-1 xl:grid-cols-12 grid-gutter">
           <form
             onSubmit={handleResourceSubmit}
-            className="lg:col-span-5 p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] space-y-4 h-fit"
+            className="xl:col-span-5 card-pad rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] space-y-4 h-fit"
           >
             <h2 className="font-mono text-base font-bold text-slate-900 dark:text-white">
               Add Roadmap Module
@@ -1547,7 +1583,7 @@ export const CrewDashboardPage: React.FC<{ mode?: 'lead' | 'crew' }> = ({ mode }
                 className="w-full h-10 px-3 rounded-lg text-sm bg-slate-50 dark:bg-[#0B0F14] border border-slate-300 dark:border-slate-700"
               />
             </div>
-            <div className="grid grid-cols-3 gap-2.5">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 grid-gutter">
               <div>
                 <label className="block text-xs font-mono text-slate-500 dark:text-slate-400 mb-1">
                   Track
@@ -1594,7 +1630,7 @@ export const CrewDashboardPage: React.FC<{ mode?: 'lead' | 'crew' }> = ({ mode }
                 </select>
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 grid-gutter">
               <div>
                 <label className="block text-xs font-mono text-slate-500 dark:text-slate-400 mb-1">
                   Est. Hours
@@ -1689,9 +1725,9 @@ export const CrewDashboardPage: React.FC<{ mode?: 'lead' | 'crew' }> = ({ mode }
             </button>
           </form>
 
-          <div className="lg:col-span-7 divide-y divide-slate-200 dark:divide-slate-800 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] h-fit">
+          <div className="xl:col-span-7 divide-y divide-slate-200 dark:divide-slate-800 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] h-fit">
             {resources.length === 0 ? (
-              <p className="p-6 text-xs text-slate-500 dark:text-slate-400">
+              <p className="card-pad text-xs text-slate-500 dark:text-slate-400">
                 No roadmap modules published yet.
               </p>
             ) : (
@@ -1722,10 +1758,10 @@ export const CrewDashboardPage: React.FC<{ mode?: 'lead' | 'crew' }> = ({ mode }
 
       {/* TAB 5: LEADERBOARD UPDATER */}
       {activeTab === 'leaderboard' && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <div className="grid grid-cols-1 xl:grid-cols-12 grid-gutter">
           <form
             onSubmit={handleLeaderboardSubmit}
-            className="lg:col-span-5 p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] space-y-4 h-fit"
+            className="xl:col-span-5 card-pad rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] space-y-4 h-fit"
           >
             <div className="flex items-center justify-between">
               <h2 className="font-mono text-base font-bold text-slate-900 dark:text-white">
@@ -1757,7 +1793,7 @@ export const CrewDashboardPage: React.FC<{ mode?: 'lead' | 'crew' }> = ({ mode }
                 className="w-full h-10 px-3 rounded-lg text-sm bg-slate-50 dark:bg-[#0B0F14] border border-slate-300 dark:border-slate-700"
               />
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 grid-gutter">
               <div>
                 <label className="block text-xs font-mono text-slate-500 dark:text-slate-400 mb-1">
                   Register No.
@@ -1782,7 +1818,7 @@ export const CrewDashboardPage: React.FC<{ mode?: 'lead' | 'crew' }> = ({ mode }
                 />
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 grid-gutter">
               <div>
                 <label className="block text-xs font-mono text-slate-500 dark:text-slate-400 mb-1">
                   Department
@@ -1816,7 +1852,7 @@ export const CrewDashboardPage: React.FC<{ mode?: 'lead' | 'crew' }> = ({ mode }
                 </select>
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 grid-gutter">
               <div>
                 <label className="block text-xs font-mono text-slate-500 dark:text-slate-400 mb-1">
                   Score
@@ -1850,9 +1886,9 @@ export const CrewDashboardPage: React.FC<{ mode?: 'lead' | 'crew' }> = ({ mode }
             </button>
           </form>
 
-          <div className="lg:col-span-7 divide-y divide-slate-200 dark:divide-slate-800 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] max-h-[540px] overflow-y-auto">
+          <div className="xl:col-span-7 divide-y divide-slate-200 dark:divide-slate-800 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] max-h-[540px] overflow-y-auto">
             {leaderboard.length === 0 ? (
-              <p className="p-6 text-xs text-slate-500 dark:text-slate-400">
+              <p className="card-pad text-xs text-slate-500 dark:text-slate-400">
                 No coders added to the leaderboard yet.
               </p>
             ) : (
@@ -1960,7 +1996,7 @@ export const CrewDashboardPage: React.FC<{ mode?: 'lead' | 'crew' }> = ({ mode }
               <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
                 {registrations.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-10 px-4 text-center text-xs text-slate-500 dark:text-slate-400">
+                    <td colSpan={6} className="space-section-y-sm px-4 text-center text-xs text-slate-500 dark:text-slate-400">
                       No event registrations recorded yet.
                     </td>
                   </tr>
@@ -2039,13 +2075,13 @@ export const CrewDashboardPage: React.FC<{ mode?: 'lead' | 'crew' }> = ({ mode }
 
       {/* TAB 7: PENDING APPROVALS (Campus Lead ONLY) */}
       {activeTab === 'approvals' && isLead && (
-        <div className="space-y-8">
+        <div className="stack-y">
           <section className="space-y-3">
             <h2 className="font-mono text-base font-bold text-slate-900 dark:text-white">
               Pending Crew Events ({pendingEvents.length})
             </h2>
             {pendingEvents.length === 0 ? (
-              <p className="p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] text-sm text-slate-500">
+              <p className="card-pad rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] text-sm text-slate-500">
                 No pending event submissions right now.
               </p>
             ) : (
@@ -2053,7 +2089,7 @@ export const CrewDashboardPage: React.FC<{ mode?: 'lead' | 'crew' }> = ({ mode }
                 {pendingEvents.map((ev) => (
                   <div
                     key={ev.id}
-                    className="p-5 rounded-xl border border-amber-500/30 bg-white dark:bg-[#121821] flex flex-col md:flex-row md:items-center justify-between gap-4"
+                    className="card-pad rounded-xl border border-amber-500/30 bg-white dark:bg-[#121821] flex flex-col md:flex-row md:items-center justify-between grid-gutter"
                   >
                     <div className="space-y-1">
                       <p className="font-mono text-xs text-amber-600 dark:text-amber-400">
@@ -2099,7 +2135,7 @@ export const CrewDashboardPage: React.FC<{ mode?: 'lead' | 'crew' }> = ({ mode }
               Pending Crew Announcements ({pendingAnnouncements.length})
             </h2>
             {pendingAnnouncements.length === 0 ? (
-              <p className="p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] text-sm text-slate-500">
+              <p className="card-pad rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] text-sm text-slate-500">
                 No pending announcements waiting for review.
               </p>
             ) : (
@@ -2107,7 +2143,7 @@ export const CrewDashboardPage: React.FC<{ mode?: 'lead' | 'crew' }> = ({ mode }
                 {pendingAnnouncements.map((ann) => (
                   <div
                     key={ann.id}
-                    className="p-5 rounded-xl border border-amber-500/30 bg-white dark:bg-[#121821] flex flex-col md:flex-row md:items-center justify-between gap-4"
+                    className="card-pad rounded-xl border border-amber-500/30 bg-white dark:bg-[#121821] flex flex-col md:flex-row md:items-center justify-between grid-gutter"
                   >
                     <div className="space-y-1">
                       <p className="font-mono text-xs text-amber-600 dark:text-amber-400">

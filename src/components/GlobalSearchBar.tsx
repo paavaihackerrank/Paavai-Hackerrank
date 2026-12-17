@@ -195,7 +195,7 @@ export const GlobalSearchBar: React.FC<{ onNavigate?: () => void }> = ({ onNavig
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        if (window.innerWidth < 768) {
+        if (window.innerWidth < 1280) {
           setMobileModalOpen(true);
           window.setTimeout(() => mobileInputRef.current?.focus(), 20);
         } else {
@@ -214,7 +214,7 @@ export const GlobalSearchBar: React.FC<{ onNavigate?: () => void }> = ({ onNavig
         !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)
       ) {
         e.preventDefault();
-        if (window.innerWidth < 768) {
+        if (window.innerWidth < 1280) {
           setMobileModalOpen(true);
           window.setTimeout(() => mobileInputRef.current?.focus(), 20);
         } else {
@@ -244,6 +244,16 @@ export const GlobalSearchBar: React.FC<{ onNavigate?: () => void }> = ({ onNavig
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
+
+  // Lock background scroll while command search modal is open
+  useEffect(() => {
+    if (!mobileModalOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [mobileModalOpen]);
 
   const selectResult = (item: SearchResultItem) => {
     setDropdownOpen(false);
@@ -287,12 +297,12 @@ export const GlobalSearchBar: React.FC<{ onNavigate?: () => void }> = ({ onNavig
   };
 
   const renderResultsList = () => (
-    <div className="space-y-2">
+    <div className="flex flex-col gap-2 min-h-0 flex-1">
       {/* Scope Filter Tabs */}
       <div
         role="tablist"
         aria-label="Filter search results"
-        className="flex items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-[#0B0F14] border border-slate-200 dark:border-slate-800"
+        className="flex items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-[#0B0F14] border border-slate-200 dark:border-slate-800 overflow-x-auto shrink-0"
       >
         {(
           [
@@ -330,7 +340,7 @@ export const GlobalSearchBar: React.FC<{ onNavigate?: () => void }> = ({ onNavig
           </p>
         </div>
       ) : (
-        <ul role="listbox" aria-label="Search suggestions" className="max-h-80 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800/80">
+        <ul role="listbox" aria-label="Search suggestions" className="max-h-72 sm:max-h-80 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800/80">
           {filteredResults.map((item, idx) => {
             const isHighlighted = idx === activeIndex;
             return (
@@ -376,8 +386,8 @@ export const GlobalSearchBar: React.FC<{ onNavigate?: () => void }> = ({ onNavig
   return (
     <>
       <div ref={containerRef} className="relative flex items-center">
-        {/* Desktop Inline Search Input */}
-        <div className="hidden md:flex items-center relative">
+        {/* Wide Desktop Inline Search Input (xl+) */}
+        <div className="hidden xl:flex items-center relative">
           <Search
             className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 pointer-events-none"
             aria-hidden="true"
@@ -392,10 +402,10 @@ export const GlobalSearchBar: React.FC<{ onNavigate?: () => void }> = ({ onNavig
               setDropdownOpen(true);
             }}
             onKeyDown={handleInputKeyDown}
-            placeholder="Search events, modules, members..."
+            placeholder="Search portal..."
             aria-label="Global search for events, roadmap modules, or members"
             aria-expanded={dropdownOpen}
-            className="w-48 lg:w-56 xl:w-60 h-9 pl-8 pr-12 rounded-md text-xs bg-slate-100/90 dark:bg-[#121821] border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-[#00EA64] transition-colors"
+            className="w-52 2xl:w-60 h-9 pl-8 pr-9 rounded-md text-xs bg-slate-100/90 dark:bg-[#121821] border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-[#00EA64] transition-colors"
           />
           {queryText ? (
             <button
@@ -410,13 +420,13 @@ export const GlobalSearchBar: React.FC<{ onNavigate?: () => void }> = ({ onNavig
               <X className="w-3.5 h-3.5" />
             </button>
           ) : (
-            <kbd className="hidden lg:inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-mono text-slate-400 border border-slate-300 dark:border-slate-700 absolute right-2 pointer-events-none">
+            <kbd className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-mono text-slate-400 border border-slate-300 dark:border-slate-700 absolute right-2 pointer-events-none">
               /
             </kbd>
           )}
         </div>
 
-        {/* Mobile Search Trigger Button */}
+        {/* Compact Search Trigger Button (Mobile, Tablet & Laptop < xl) */}
         <button
           type="button"
           onClick={() => {
@@ -424,23 +434,24 @@ export const GlobalSearchBar: React.FC<{ onNavigate?: () => void }> = ({ onNavig
             window.setTimeout(() => mobileInputRef.current?.focus(), 20);
           }}
           aria-label="Open global search"
-          className="md:hidden w-9 h-9 rounded-md border border-slate-200 dark:border-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:border-slate-300 dark:hover:border-slate-700 transition-colors shrink-0"
+          title="Search (Press / or Ctrl+K)"
+          className="xl:hidden w-9 h-9 rounded-md border border-slate-200 dark:border-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:border-slate-300 dark:hover:border-slate-700 transition-colors shrink-0"
         >
           <Search className="w-4 h-4" aria-hidden="true" />
         </button>
 
-        {/* Desktop Results Popover */}
+        {/* Wide Desktop Results Popover */}
         {dropdownOpen && (
-          <div className="hidden md:block absolute right-0 top-11 w-[420px] p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] shadow-2xl z-50">
+          <div className="hidden xl:block absolute right-0 top-11 w-[420px] p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] shadow-2xl z-50">
             {renderResultsList()}
           </div>
         )}
       </div>
 
-      {/* Mobile Search Overlay */}
+      {/* Command Search Overlay (< xl) */}
       {mobileModalOpen && (
         <div
-          className="md:hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs p-4 pt-6 flex items-start justify-center"
+          className="xl:hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs p-3 sm:p-4 pt-8 sm:pt-12 flex items-start justify-center"
           onClick={(e) => {
             if (e.target === e.currentTarget) setMobileModalOpen(false);
           }}
@@ -449,12 +460,12 @@ export const GlobalSearchBar: React.FC<{ onNavigate?: () => void }> = ({ onNavig
             role="dialog"
             aria-modal="true"
             aria-label="Global Search"
-            className="w-full max-w-md rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] p-4 space-y-3 shadow-2xl"
+            className="w-full max-w-lg max-h-[85dvh] flex flex-col rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] p-3.5 sm:p-4 gap-3 shadow-2xl overflow-hidden"
           >
-            <div className="flex items-center gap-2">
-              <div className="relative flex-1">
+            <div className="flex items-center gap-2 shrink-0">
+              <div className="relative flex-1 min-w-0">
                 <Search
-                  className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"
+                  className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
                   aria-hidden="true"
                 />
                 <input

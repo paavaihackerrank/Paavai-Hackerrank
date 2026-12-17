@@ -16,6 +16,7 @@ import {
   buildAttendeeQrPayload,
   buildAttendeeTicketCode,
 } from '../config/rbacAndData';
+import { SkeletonLoader } from './SkeletonLoader';
 
 export interface RsvpQrPassCardProps {
   registration: EventRegistration;
@@ -248,9 +249,11 @@ export const RsvpQrPassCard: React.FC<RsvpQrPassCardProps> = ({
             className="w-44 h-44 object-contain"
           />
         ) : (
-          <div className="w-44 h-44 flex items-center justify-center text-xs font-mono text-slate-500">
-            Generating unique QR…
-          </div>
+          <SkeletonLoader
+            variant="qr"
+            className="w-44 h-44"
+            label="Generating unique QR pass..."
+          />
         )}
 
         <div className="mt-2.5 flex items-center justify-center gap-1.5">
@@ -292,7 +295,7 @@ export const RsvpQrPassCard: React.FC<RsvpQrPassCardProps> = ({
       </button>
 
       {/* Secondary Actions: Enlarge & Email QR */}
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-1 md:grid-cols-2 grid-gutter-sm">
         <button
           type="button"
           onClick={onEnlarge}

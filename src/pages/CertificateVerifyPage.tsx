@@ -9,7 +9,6 @@ import {
   Copy,
   Download,
   ExternalLink,
-  Loader2,
   Search,
   ShieldCheck,
 } from 'lucide-react';
@@ -21,6 +20,7 @@ import {
   renderCertificateToDataUrl,
 } from '../lib/certificateCanvas';
 import { PageSeo } from '../components/PageSeo';
+import { SkeletonLoader } from '../components/SkeletonLoader';
 
 export const CertificateVerifyPage: React.FC = () => {
   const { certId = '' } = useParams<{ certId: string }>();
@@ -101,7 +101,7 @@ export const CertificateVerifyPage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 space-y-8">
+    <div className="page-shell-narrow">
       <PageSeo
         title={
           certificate
@@ -113,7 +113,7 @@ export const CertificateVerifyPage: React.FC = () => {
       />
 
       {/* Header + Quick Lookup Bar */}
-      <header className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-6">
+      <header className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-stack-sm">
         <div className="space-y-1.5">
           <p className="font-mono text-xs font-semibold text-[#009942] dark:text-[#00EA64]">
             Official Credential Registry · HRCC Paavai
@@ -127,8 +127,8 @@ export const CertificateVerifyPage: React.FC = () => {
           </p>
         </div>
 
-        <form onSubmit={handleLookupSubmit} className="flex items-center gap-2 w-full md:w-auto">
-          <div className="relative flex-1 md:w-64">
+        <form onSubmit={handleLookupSubmit} className="flex items-center gap-2 w-full md:w-auto min-w-0">
+          <div className="relative flex-1 min-w-0 md:w-64">
             <Search
               className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
               aria-hidden="true"
@@ -152,16 +152,14 @@ export const CertificateVerifyPage: React.FC = () => {
       </header>
 
       {loading && (
-        <div className="p-10 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] flex items-center justify-center gap-3">
-          <Loader2 className="w-5 h-5 text-[#00EA64] animate-spin" aria-hidden="true" />
-          <p className="font-mono text-sm text-slate-600 dark:text-slate-300">
-            Checking HRCC Paavai certificate registry...
-          </p>
-        </div>
+        <SkeletonLoader
+          variant="card"
+          label="Checking HRCC Paavai certificate registry..."
+        />
       )}
 
       {!loading && !certificate && !error && (
-        <section className="p-8 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] text-center space-y-3">
+        <section className="card-pad-lg rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] text-center space-y-3">
           <div className="w-12 h-12 rounded-xl bg-[#00EA64]/15 border border-[#00EA64]/40 flex items-center justify-center mx-auto">
             <Award className="w-6 h-6 text-[#009942] dark:text-[#00EA64]" aria-hidden="true" />
           </div>
@@ -180,7 +178,7 @@ export const CertificateVerifyPage: React.FC = () => {
       {!loading && error && (
         <div
           role="alert"
-          className="p-6 sm:p-8 rounded-xl border border-red-500/30 bg-red-500/5 space-y-4"
+          className="card-pad-lg rounded-xl border border-red-500/30 bg-red-500/5 space-y-4"
         >
           <div className="flex items-start gap-3">
             <AlertCircle className="w-6 h-6 text-red-500 shrink-0 mt-0.5" aria-hidden="true" />
@@ -212,20 +210,21 @@ export const CertificateVerifyPage: React.FC = () => {
       )}
 
       {!loading && certificate && (
-        <div className="space-y-6">
+        <div className="stack-y-sm">
           {/* Authenticity Banner */}
-          <section className="p-5 sm:p-6 rounded-xl border border-[#00EA64]/50 bg-white dark:bg-[#121821] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <section className="card-pad rounded-xl border border-[#00EA64]/50 bg-white dark:bg-[#121821] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div className="flex items-start gap-3.5">
               <div className="w-10 h-10 rounded-lg bg-[#00EA64]/15 border border-[#00EA64]/40 flex items-center justify-center shrink-0">
                 <ShieldCheck className="w-5 h-5 text-[#009942] dark:text-[#00EA64]" aria-hidden="true" />
               </div>
-              <div className="space-y-1">
-                <div className="flex flex-wrap items-center gap-2">
+              <div className="space-y-1 min-w-0">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                   <span className="inline-flex items-center gap-1 font-mono text-xs font-bold text-[#009942] dark:text-[#00EA64]">
-                    <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                     Authentic HRCC Paavai Credential
                   </span>
-                  <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                  <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">·</span>
+                  <span className="font-mono text-[11px] text-slate-600 dark:text-slate-300 break-all">
                     {certificate.certId}
                   </span>
                 </div>
@@ -295,15 +294,15 @@ export const CertificateVerifyPage: React.FC = () => {
           )}
 
           {/* Structured Verification Metadata */}
-          <section className="p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821]">
+          <section className="card-pad rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821]">
             <h2 className="font-mono text-sm font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
               <Award className="w-4 h-4 text-[#009942] dark:text-[#00EA64]" aria-hidden="true" />
               <span>Verified Record Details</span>
             </h2>
-            <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 text-xs">
-              <div>
+            <dl className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 grid-gutter text-xs">
+              <div className="min-w-0">
                 <dt className="font-mono text-slate-500 dark:text-slate-400">Recipient Name</dt>
-                <dd className="text-sm font-semibold text-slate-900 dark:text-white mt-0.5">
+                <dd className="text-sm font-semibold text-slate-900 dark:text-white mt-0.5 break-words">
                   {certificate.recipientName}
                 </dd>
               </div>

@@ -79,7 +79,7 @@ export const JoinUsPage: React.FC = () => {
 
   if (!siteSettings.applicationsOpen) {
     return (
-      <div className="max-w-2xl mx-auto px-4 sm:px-6 py-20 text-center space-y-4">
+      <div className="page-shell-compact text-center">
         <PageSeo
           title="Page Currently Unavailable"
           description={`Explore upcoming coding events and learning tracks at ${siteSettings.collegeName}.`}
@@ -110,7 +110,7 @@ export const JoinUsPage: React.FC = () => {
   }
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-14">
+    <div className="page-shell">
       <PageSeo
         title="Join HackerRank Campus Crew"
         description={`Apply to join the HackerRank Campus Crew at ${siteSettings.collegeName}. Practice DSA, participate in coding sprints, and grow with peers.`}
@@ -118,9 +118,9 @@ export const JoinUsPage: React.FC = () => {
         image={CHAPTER_IMAGES.hero}
         keywords={['Join Coding Club', 'Paavai Student Membership', 'HackerRank Campus Crew']}
       />
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+      <div className="grid grid-cols-1 lg:grid-cols-12 grid-gutter">
         {/* Left Context Column */}
-        <div className="lg:col-span-5 space-y-5">
+        <div className="lg:col-span-5 min-w-0 stack-y-sm">
           <p className="font-mono text-xs font-semibold text-[#009942] dark:text-[#00EA64]">
             Membership Intake · {siteSettings.collegeName}
           </p>
@@ -154,9 +154,9 @@ export const JoinUsPage: React.FC = () => {
         </div>
 
         {/* Right Form Card */}
-        <div className="lg:col-span-7">
+        <div className="lg:col-span-7 min-w-0">
           {submitted ? (
-            <div className="p-8 rounded-xl border border-[#00EA64]/40 bg-white dark:bg-[#121821] space-y-4">
+            <div className="card-pad-lg rounded-xl border border-[#00EA64]/40 bg-white dark:bg-[#121821] space-y-4">
               <CheckCircle2 className="w-10 h-10 text-[#009942] dark:text-[#00EA64]" />
               <h2 className="font-mono text-2xl font-bold text-slate-900 dark:text-white">
                 Inquiry Received
@@ -208,9 +208,9 @@ export const JoinUsPage: React.FC = () => {
             <form
               onSubmit={handleSubmit}
               noValidate
-              className="p-6 sm:p-8 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] space-y-5"
+              className="card-pad-lg rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] stack-y-sm"
             >
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 grid-gutter">
                 <div>
                   <label htmlFor="join-name" className="block text-xs font-mono text-slate-600 dark:text-slate-300 mb-1.5">
                     Full Name *
@@ -244,7 +244,7 @@ export const JoinUsPage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 grid-gutter">
                 <div>
                   <label htmlFor="join-dept" className="block text-xs font-mono text-slate-600 dark:text-slate-300 mb-1.5">
                     Department *
@@ -282,7 +282,7 @@ export const JoinUsPage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 grid-gutter">
                 <div>
                   <label htmlFor="join-email" className="block text-xs font-mono text-slate-600 dark:text-slate-300 mb-1.5">
                     College Email *

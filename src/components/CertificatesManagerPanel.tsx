@@ -220,7 +220,7 @@ export const CertificatesManagerPanel: React.FC = () => {
       </div>
 
       {/* 1-Click Bulk Issuance for QR Checked-In Attendees */}
-      <section className="p-5 rounded-xl border border-[#00EA64]/40 bg-white dark:bg-[#121821] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <section className="card-pad rounded-xl border border-[#00EA64]/40 bg-white dark:bg-[#121821] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1">
           <h3 className="font-mono text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <Users className="w-4 h-4 text-[#009942] dark:text-[#00EA64]" aria-hidden="true" />
@@ -232,12 +232,12 @@ export const CertificatesManagerPanel: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 min-w-0 lg:shrink-0">
           <select
             value={effectiveBulkEventId}
             onChange={(e) => setBulkEventId(e.target.value)}
             aria-label="Event for bulk certificate issuance"
-            className="h-10 px-3 rounded-lg text-xs bg-slate-50 dark:bg-[#0B0F14] border border-slate-300 dark:border-slate-700"
+            className="h-10 px-3 w-full sm:w-auto max-w-full rounded-lg text-xs bg-slate-50 dark:bg-[#0B0F14] border border-slate-300 dark:border-slate-700"
           >
             {events.length === 0 && <option value="">No events available</option>}
             {events.map((ev) => (
@@ -271,7 +271,7 @@ export const CertificatesManagerPanel: React.FC = () => {
       {/* Individual Winner / Award Certificate Form */}
       <form
         onSubmit={handleIssueSubmit}
-        className="p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] space-y-4"
+        className="card-pad rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] space-y-4"
       >
         <div className="flex items-center justify-between gap-2">
           <h3 className="font-mono text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
@@ -280,7 +280,7 @@ export const CertificatesManagerPanel: React.FC = () => {
           </h3>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 grid-gutter">
           <div>
             <label
               htmlFor="cert-event"
@@ -355,7 +355,7 @@ export const CertificatesManagerPanel: React.FC = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 grid-gutter">
           <div>
             <label
               htmlFor="cert-recipient-name"
@@ -463,12 +463,12 @@ export const CertificatesManagerPanel: React.FC = () => {
           <h3 className="font-mono text-sm font-bold text-slate-900 dark:text-white">
             Issued Registry ({filteredCertificates.length})
           </h3>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
             <select
               value={filterEventId}
               onChange={(e) => setFilterEventId(e.target.value)}
               aria-label="Filter certificates by event"
-              className="h-9 px-3 rounded-lg text-xs bg-white dark:bg-[#121821] border border-slate-300 dark:border-slate-700"
+              className="h-9 px-3 w-full sm:w-auto max-w-full rounded-lg text-xs bg-white dark:bg-[#121821] border border-slate-300 dark:border-slate-700"
             >
               <option value="all">All Events</option>
               {events.map((ev) => (
@@ -477,7 +477,7 @@ export const CertificatesManagerPanel: React.FC = () => {
                 </option>
               ))}
             </select>
-            <div className="relative">
+            <div className="relative w-full sm:w-56">
               <Search
                 className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
                 aria-hidden="true"
@@ -487,7 +487,7 @@ export const CertificatesManagerPanel: React.FC = () => {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search recipient, ID, award..."
-                className="h-9 pl-8 pr-3 rounded-lg text-xs bg-white dark:bg-[#121821] border border-slate-300 dark:border-slate-700 w-56"
+                className="h-9 pl-8 pr-3 rounded-lg text-xs bg-white dark:bg-[#121821] border border-slate-300 dark:border-slate-700 w-full"
               />
             </div>
           </div>

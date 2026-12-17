@@ -5,6 +5,7 @@ import { AppProvider, useApp } from './context/AppContext';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Layout } from './components/Layout';
 import { ProtectedRoute } from './components/ProtectedRoute';
+import { SkeletonLoader } from './components/SkeletonLoader';
 import { WelcomeOnboardingHandler } from './components/WelcomeOnboardingHandler';
 import { HomePage } from './pages/HomePage';
 
@@ -64,15 +65,16 @@ const CrewDashboardPage = lazy(() =>
   import('./pages/CrewDashboardPage').then((m) => ({ default: m.CrewDashboardPage }))
 );
 
-const RouteLoadingFallback: React.FC = () => (
-  <div className="max-w-7xl mx-auto px-4 sm:px-6 py-20 flex flex-col items-center justify-center gap-3 text-slate-500 dark:text-slate-400">
-    <div
-      className="w-7 h-7 border-2 border-[#00EA64] border-t-transparent rounded-full animate-spin"
-      aria-hidden="true"
+const RouteLoadingFallback: React.FC = () => {
+  const { pathname } = useLocation();
+  const isDashboardRoute = pathname.startsWith('/dashboard');
+  return (
+    <SkeletonLoader
+      variant={isDashboardRoute ? 'dashboard' : 'route'}
+      label={isDashboardRoute ? 'Loading dashboard...' : 'Loading section...'}
     />
-    <p className="font-mono text-xs">Loading section...</p>
-  </div>
-);
+  );
+};
 
 const ScrollToTop: React.FC = () => {
   const { pathname } = useLocation();
@@ -84,7 +86,9 @@ const ScrollToTop: React.FC = () => {
 
 const RoleDashboardRedirect: React.FC = () => {
   const { authReady, currentUser, currentRole } = useApp();
-  if (!authReady) return null;
+  if (!authReady) {
+    return <SkeletonLoader variant="dashboard" label="Loading dashboard..." />;
+  }
   if (!currentUser || currentRole === 'outsider') {
     return <Navigate to="/login" replace />;
   }

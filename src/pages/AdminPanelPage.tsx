@@ -266,9 +266,9 @@ export const MemberDirectoryPanel: React.FC = () => {
 
       {/* Search & Filter Toolbar */}
       <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] space-y-3">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 grid-gutter">
           {/* Search Bar */}
-          <div className="lg:col-span-5">
+          <div className="xl:col-span-5">
             <label
               htmlFor="member-search-input"
               className="block font-mono text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1"
@@ -303,7 +303,7 @@ export const MemberDirectoryPanel: React.FC = () => {
           </div>
 
           {/* Department Filter */}
-          <div className="lg:col-span-2">
+          <div className="xl:col-span-2">
             <label
               htmlFor="member-dept-filter"
               className="block font-mono text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1"
@@ -327,7 +327,7 @@ export const MemberDirectoryPanel: React.FC = () => {
           </div>
 
           {/* Year Filter */}
-          <div className="lg:col-span-2">
+          <div className="xl:col-span-2">
             <label
               htmlFor="member-year-filter"
               className="block font-mono text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1"
@@ -351,7 +351,7 @@ export const MemberDirectoryPanel: React.FC = () => {
           </div>
 
           {/* Role Filter */}
-          <div className="lg:col-span-3">
+          <div className="xl:col-span-3">
             <label
               htmlFor="member-role-filter"
               className="block font-mono text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1"
@@ -399,16 +399,16 @@ export const MemberDirectoryPanel: React.FC = () => {
         <table className="w-full text-left border-collapse text-sm">
           <thead>
             <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0E141C] text-xs font-mono text-slate-500 dark:text-slate-400">
-              <th className="py-3 px-4">Member</th>
-              <th className="py-3 px-4">Dept, Year & Reg No.</th>
-              <th className="py-3 px-4">Assign Role</th>
-              <th className="py-3 px-4 text-right">Actions</th>
+              <th className="py-3 px-4 whitespace-nowrap">Member</th>
+              <th className="py-3 px-4 whitespace-nowrap">Dept, Year & Reg No.</th>
+              <th className="py-3 px-4 whitespace-nowrap">Assign Role</th>
+              <th className="py-3 px-4 text-right whitespace-nowrap">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
             {filteredUsers.length === 0 ? (
               <tr>
-                <td colSpan={4} className="py-10 px-4 text-center space-y-2">
+                <td colSpan={4} className="space-section-y-sm px-4 text-center space-y-2">
                   <p className="text-xs text-slate-500 dark:text-slate-400">
                     No verified members match your current search or filters.
                   </p>
@@ -818,16 +818,16 @@ export const JoinRequestsPanel: React.FC = () => {
       {/* Public Join Request Intake Visibility Toggle */}
       <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="space-y-1 text-xs">
-          <p className="font-mono font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+          <p className="font-mono font-semibold text-slate-900 dark:text-white flex flex-wrap items-center gap-x-2 gap-y-0.5">
             <span>Submit Join Request Button &amp; Crew Intake Visibility</span>
             <span
-              className={`px-2 py-0.5 rounded text-[10px] font-mono uppercase tracking-wider ${
+              className={`text-xs font-mono font-semibold ${
                 siteSettings.applicationsOpen
-                  ? 'bg-[#00EA64]/15 text-[#009942] dark:text-[#00EA64]'
-                  : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
+                  ? 'text-[#009942] dark:text-[#00EA64]'
+                  : 'text-slate-500 dark:text-slate-400'
               }`}
             >
-              {siteSettings.applicationsOpen ? 'Enabled' : 'Disabled'}
+              · {siteSettings.applicationsOpen ? 'Enabled' : 'Disabled'}
             </span>
           </p>
           <p className="text-slate-600 dark:text-slate-400">
@@ -900,7 +900,7 @@ export const JoinRequestsPanel: React.FC = () => {
       </div>
 
       {joinRequests.length === 0 ? (
-        <p className="p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] text-sm text-slate-500">
+        <p className="card-pad rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] text-sm text-slate-500">
           No Join Us inquiries submitted yet.
         </p>
       ) : (
@@ -916,9 +916,9 @@ export const JoinRequestsPanel: React.FC = () => {
             return (
               <div
                 key={req.id}
-                className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] space-y-3"
+                className="card-pad rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] space-y-3"
               >
-                <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+                <div className="flex flex-col lg:flex-row lg:items-start justify-between grid-gutter">
                   <div className="space-y-1">
                     <p className="font-mono text-sm font-bold text-slate-900 dark:text-white">
                       {req.name} · {req.registerNumber}
@@ -1148,7 +1148,7 @@ export const JoinRequestsPanel: React.FC = () => {
             }}
           >
             <div className="w-full max-w-2xl max-h-[85vh] rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] shadow-2xl flex flex-col overflow-hidden">
-              <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+              <div className="card-px py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
                 <div className="min-w-0">
                   <p className="text-[11px] font-mono uppercase tracking-wider text-[#009942] dark:text-[#00EA64] font-semibold">
                     {previewReq.decision === 'approved'
@@ -1185,7 +1185,7 @@ export const JoinRequestsPanel: React.FC = () => {
                 </div>
               </div>
 
-              <div className="p-5 overflow-y-auto space-y-3 text-xs">
+              <div className="card-pad overflow-y-auto space-y-3 text-xs">
                 <div className="p-3 rounded-lg bg-slate-50 dark:bg-[#0B0F14] border border-slate-200 dark:border-slate-800 font-mono">
                   <span className="text-slate-500">Subject: </span>
                   <span className="text-slate-900 dark:text-white font-semibold">
@@ -1197,7 +1197,7 @@ export const JoinRequestsPanel: React.FC = () => {
                 </pre>
               </div>
 
-              <div className="px-5 py-3.5 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70 dark:bg-[#0B0F14]">
+              <div className="card-px py-3.5 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70 dark:bg-[#0B0F14]">
                 <a
                   href={mailtoHref}
                   className="px-3.5 py-2 rounded-lg text-xs font-mono border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-[#00EA64] inline-flex items-center gap-1.5"
@@ -1254,12 +1254,12 @@ export const SiteSettingsPanel: React.FC = () => {
   return (
     <form
       onSubmit={handleSaveSettings}
-      className="max-w-2xl p-6 sm:p-8 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] space-y-5"
+      className="max-w-2xl card-pad-lg rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] stack-y-sm"
     >
       <h2 className="font-mono text-lg font-bold text-slate-900 dark:text-white">
         Chapter Site Settings
       </h2>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 grid-gutter">
         <div>
           <label className="block text-xs font-mono text-slate-500 dark:text-slate-400 mb-1.5">
             Chapter Name
@@ -1296,7 +1296,7 @@ export const SiteSettingsPanel: React.FC = () => {
         />
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 grid-gutter">
         <div>
           <label className="block text-xs font-mono text-slate-500 dark:text-slate-400 mb-1.5">
             Contact Email
@@ -1328,7 +1328,7 @@ export const SiteSettingsPanel: React.FC = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 grid-gutter">
         <div>
           <label className="block text-xs font-mono text-slate-500 dark:text-slate-400 mb-1.5">
             Campus Lead Name (Approval Emails)
@@ -1395,8 +1395,8 @@ export const AdminPanelPage: React.FC = () => {
   const pendingJoinReqs = joinRequests.filter((r) => r.status === 'pending').length;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 space-y-8">
-      <header className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-6">
+    <div className="page-shell">
+      <header className="flex flex-col md:flex-row md:items-end justify-between grid-gutter border-b border-slate-200 dark:border-slate-800 pb-stack-sm">
         <div className="space-y-1.5">
           <p className="font-mono text-xs font-semibold text-[#009942] dark:text-[#00EA64]">
             Campus Lead Administration · Full Control
@@ -1410,7 +1410,7 @@ export const AdminPanelPage: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5 max-w-full">
           {(
             [
               ['members', `Members (${users.length})`],
@@ -1422,10 +1422,10 @@ export const AdminPanelPage: React.FC = () => {
               key={key}
               type="button"
               onClick={() => setTab(key)}
-              className={`px-3.5 py-2 rounded-lg text-xs font-mono font-medium transition-colors whitespace-nowrap shrink-0 ${
+              className={`h-9 px-3.5 rounded-lg text-xs font-mono font-medium border inline-flex items-center justify-center transition-colors whitespace-nowrap shrink-0 ${
                 tab === key
-                  ? 'bg-[#00EA64] text-[#0B0F14] font-semibold'
-                  : 'bg-white dark:bg-[#121821] border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-[#00EA64]/50'
+                  ? 'bg-[#00EA64] text-[#0B0F14] border-transparent font-semibold'
+                  : 'bg-white dark:bg-[#121821] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-[#00EA64]/50'
               }`}
             >
               {label}

@@ -2,6 +2,7 @@ import React from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { PermissionKey } from '../config/rbacAndData';
 import { useApp } from '../context/AppContext';
+import { SkeletonLoader } from './SkeletonLoader';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -27,11 +28,10 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
 
   if (!authReady) {
     return (
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-24 text-center">
-        <p className="font-mono text-xs text-slate-500 dark:text-slate-400">
-          Verifying session...
-        </p>
-      </div>
+      <SkeletonLoader
+        variant={location.pathname.startsWith('/dashboard') ? 'dashboard' : 'route'}
+        label="Verifying session..."
+      />
     );
   }
 
