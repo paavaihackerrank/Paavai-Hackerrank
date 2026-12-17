@@ -101,12 +101,13 @@
     },
     "LearningResource": {
       "title": "LearningResource",
-      "description": "Curated DSA, Python, Java, SQL, and Problem Solving roadmap module.",
+      "description": "Curated DSA, Python, Java, SQL, Problem Solving, and Faculty & Teaching roadmap module for students and faculty members.",
       "type": "object",
       "properties": {
         "title": { "type": "string", "minLength": 3, "maxLength": 140 },
-        "track": { "type": "string", "enum": ["DSA", "Python", "Java", "SQL", "Problem Solving"] },
+        "track": { "type": "string", "enum": ["DSA", "Python", "Java", "SQL", "Problem Solving", "Faculty & Teaching"] },
         "level": { "type": "string", "enum": ["Beginner", "Intermediate", "Advanced"] },
+        "audience": { "type": "string", "enum": ["students", "faculty", "both"] },
         "access": { "type": "string", "enum": ["basic", "full"] },
         "estimatedHours": { "type": "number" },
         "problemCount": { "type": "number" },

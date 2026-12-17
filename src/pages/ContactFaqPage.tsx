@@ -181,7 +181,7 @@ export const ContactFaqPage: React.FC = () => {
         </section>
       </div>
 
-      {/* Email Delivery & Provider Whitelisting FAQ */}
+      {/* Email Delivery FAQ */}
       <EmailDeliveryFaq />
     </div>
   );

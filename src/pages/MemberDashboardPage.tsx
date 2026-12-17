@@ -10,7 +10,8 @@ import {
   Trophy,
   User as UserIcon,
 } from 'lucide-react';
-import { ROLE_META } from '../config/rbacAndData';
+import { ROLE_META, getEffectiveResourceAudience } from '../config/rbacAndData';
+import { mergeLearningResources } from '../config/curatedResources';
 import { useApp } from '../context/AppContext';
 import { DsaProgressBar } from '../components/DsaProgressBar';
 import { MemberActivityChart } from '../components/MemberActivityChart';
@@ -53,6 +54,14 @@ export const MemberDashboardPage: React.FC = () => {
     };
   }, [currentUser, leaderboard]);
 
+  const studentResources = useMemo(
+    () =>
+      mergeLearningResources(resources).filter(
+        (r) => getEffectiveResourceAudience(r) !== 'faculty'
+      ),
+    [resources]
+  );
+
   if (!authReady) {
     return <SkeletonLoader variant="dashboard" label="Loading member dashboard..." />;
   }
@@ -65,9 +74,9 @@ export const MemberDashboardPage: React.FC = () => {
     .filter((e) => e.status === 'approved' && new Date(e.dateISO).getTime() > Date.now())
     .sort((a, b) => new Date(a.dateISO).getTime() - new Date(b.dateISO).getTime());
 
-  const totalModules = resources.length;
+  const totalModules = studentResources.length;
   const completedCount = completedResourceIds.filter((id) =>
-    resources.some((r) => r.id === id)
+    studentResources.some((r) => r.id === id)
   ).length;
   const completionPct =
     totalModules > 0 ? Math.round((completedCount / totalModules) * 100) : 0;
@@ -205,14 +214,14 @@ export const MemberDashboardPage: React.FC = () => {
 
       {/* DSA Roadmap Completion Progress */}
       <DsaProgressBar
-        resources={resources}
+        resources={studentResources}
         completedResourceIds={completedResourceIds}
         onToggleCompleted={toggleResourceCompleted}
       />
 
       {/* Member Activity Trend Chart (Recharts) */}
       <MemberActivityChart
-        resources={resources}
+        resources={studentResources}
         completedResourceIds={completedResourceIds}
         codingActivities={codingActivities}
         joinedAt={currentUser.joinedAt}

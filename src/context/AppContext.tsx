@@ -58,6 +58,7 @@ import {
   PracticeSummary,
   PublicProfile,
   ROLE_META,
+  ResourceAudience,
   SiteSettings,
   TeamMember,
   UnstopParticipant,
@@ -67,10 +68,15 @@ import {
   buildAttendeeTicketCode,
   getDashboardPath,
   getEffectiveEventMode,
+  getEffectiveResourceAudience,
   hasPermission,
   isOnlineAttendanceEnabled,
   isOnlineEvent,
 } from '../config/rbacAndData';
+import {
+  CURATED_STARTER_RESOURCES,
+  mergeLearningResources,
+} from '../config/curatedResources';
 import {
   CAMPUS_LEAD_EMAIL,
   OperationType,
@@ -310,6 +316,7 @@ interface AppContextValue {
   deleteGalleryPhoto: (id: string) => Promise<void>;
   addResource: (resource: Omit<LearningResource, 'id'>) => Promise<void>;
   deleteResource: (id: string) => Promise<void>;
+  seedStarterResources: () => Promise<{ added: number; skipped: number }>;
   toggleResourceCompleted: (resourceId: string) => Promise<void>;
   logCodingActivity: (payload: {
     platform: CodingPlatform;
@@ -1369,11 +1376,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setResources(
           snap.docs.map((d) => {
             const x = d.data();
+            const track = (x.track as LearningResource['track']) || 'DSA';
+            const rawAudience = x.audience as ResourceAudience | undefined;
+            const audience = getEffectiveResourceAudience({
+              audience: rawAudience,
+              track,
+            });
             return {
               id: d.id,
               title: String(x.title || ''),
-              track: (x.track as LearningResource['track']) || 'DSA',
+              track,
               level: (x.level as LearningResource['level']) || 'Beginner',
+              audience,
               access: (x.access as 'basic' | 'full') || 'basic',
               estimatedHours: Number(x.estimatedHours || 5),
               problemCount: Number(x.problemCount || 15),
@@ -4440,11 +4454,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const id = `res_${Date.now()}`;
     const path = `resources/${id}`;
     const safeDocUrl = sanitizeOptionalDocUrl(res.documentUrl);
+    const audience = getEffectiveResourceAudience({
+      audience: res.audience,
+      track: res.track,
+    });
     try {
       await setDoc(doc(db, 'resources', id), {
         title: ensureMinLen(res.title, 'Practice Module', 3, 140),
         track: res.track,
         level: res.level,
+        audience,
         access: res.access,
         estimatedHours: Math.min(500, Math.max(1, Number(res.estimatedHours) || 6)),
         problemCount: Math.min(2000, Math.max(1, Number(res.problemCount) || 20)),
@@ -4470,6 +4489,62 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   };
 
+  const seedStarterResources: AppContextValue['seedStarterResources'] = async () => {
+    if (!can('canManageResources') || !firebaseUser) {
+      return { added: 0, skipped: CURATED_STARTER_RESOURCES.length };
+    }
+    try {
+      const existingIds = new Set(resources.map((r) => r.id));
+      const existingTitles = new Set(resources.map((r) => r.title.trim().toLowerCase()));
+      const missing = CURATED_STARTER_RESOURCES.filter(
+        (item) =>
+          !existingIds.has(item.id) &&
+          !existingTitles.has(item.title.trim().toLowerCase())
+      );
+
+      if (missing.length === 0) {
+        addToast(
+          'Starter pack already published',
+          'All Student & Faculty starter modules are already in Firestore.',
+          'info'
+        );
+        return { added: 0, skipped: CURATED_STARTER_RESOURCES.length };
+      }
+
+      const batch = writeBatch(db);
+      missing.forEach((item) => {
+        const safeDocUrl = sanitizeOptionalDocUrl(item.documentUrl);
+        batch.set(doc(db, 'resources', item.id), {
+          title: ensureMinLen(item.title, 'Practice Module', 3, 140),
+          track: item.track,
+          level: item.level,
+          audience: getEffectiveResourceAudience(item),
+          access: item.access,
+          estimatedHours: Math.min(500, Math.max(1, Number(item.estimatedHours) || 6)),
+          problemCount: Math.min(2000, Math.max(1, Number(item.problemCount) || 20)),
+          summary: ensureMinLen(item.summary, 'Curated HackerRank problem set.', 5, 600),
+          url: ensureMinLen(item.url, 'https://www.hackerrank.com', 8, 500),
+          ...(safeDocUrl ? { documentUrl: safeDocUrl } : {}),
+          topics: (item.topics.length ? item.topics : ['Problem Solving']).slice(0, 10),
+        });
+      });
+
+      await batch.commit();
+      addToast(
+        'Starter pack published',
+        `Published ${missing.length} Student & Faculty resource${missing.length === 1 ? '' : 's'} to Firestore.`,
+        'success'
+      );
+      return {
+        added: missing.length,
+        skipped: CURATED_STARTER_RESOURCES.length - missing.length,
+      };
+    } catch (err) {
+      handleFirestoreError(err, OperationType.WRITE, 'resources');
+      return { added: 0, skipped: 0 };
+    }
+  };
+
   const toggleResourceCompleted = async (resourceId: string) => {
     if (!currentUser || !firebaseUser) {
       addToast('Sign in to track progress', 'Log in to save completed modules.', 'info');
@@ -4484,7 +4559,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     try {
       const sliced = next.slice(0, 200);
       const nowISO = new Date().toISOString();
-      const dsaCount = resources.filter(
+      const allResources = mergeLearningResources(resources);
+      const dsaCount = allResources.filter(
         (r) => r.track === 'DSA' && sliced.includes(r.id)
       ).length;
 
@@ -4495,7 +4571,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         updatedAt: nowISO,
       });
 
-      const matched = resources.find((r) => r.id === resourceId);
+      const matched = allResources.find((r) => r.id === resourceId);
       const now = new Date();
       const localDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
       const existingPub = publicProfiles.find((p) => p.uid === firebaseUser.uid);
@@ -4661,7 +4737,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         ...prevRecentRaw,
       ].slice(0, 10);
 
-      const dsaCount = resources.filter(
+      const dsaCount = mergeLearningResources(resources).filter(
         (r) => r.track === 'DSA' && completedResourceIds.includes(r.id)
       ).length;
 
@@ -4811,7 +4887,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const now = new Date();
     const localDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 
-    const dsaCount = resources.filter(
+    const dsaCount = mergeLearningResources(resources).filter(
       (r) => r.track === 'DSA' && completedResourceIds.includes(r.id)
     ).length;
 
@@ -5619,7 +5695,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         }
       }
 
-      const dsaCount = resources.filter(
+      const dsaCount = mergeLearningResources(resources).filter(
         (r) => r.track === 'DSA' && completedResourceIds.includes(r.id)
       ).length;
 
@@ -6200,6 +6276,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         deleteGalleryPhoto,
         addResource,
         deleteResource,
+        seedStarterResources,
         toggleResourceCompleted,
         logCodingActivity,
         syncHackerRankPractice,

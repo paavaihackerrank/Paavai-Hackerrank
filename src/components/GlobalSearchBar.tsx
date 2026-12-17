@@ -8,6 +8,8 @@ import {
   X,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { mergeLearningResources } from '../config/curatedResources';
+import { formatResourceAudienceLabel, getEffectiveResourceAudience } from '../config/rbacAndData';
 
 type SearchScope = 'all' | 'events' | 'resources' | 'members';
 
@@ -70,16 +72,18 @@ export const GlobalSearchBar: React.FC<{ onNavigate?: () => void }> = ({ onNavig
         });
       });
 
-    // 2. Visible Learning Roadmap Modules
-    resources
+    // 2. Visible Learning Roadmap & Faculty Resources
+    mergeLearningResources(resources)
       .filter((res) => canViewFullResources || res.access === 'basic')
       .forEach((res) => {
+        const audience = getEffectiveResourceAudience(res);
+        const audienceLabel = formatResourceAudienceLabel(audience);
         items.push({
           id: `res_${res.id}`,
           scope: 'resources',
           title: res.title,
-          subtitle: `${res.track} · ${res.level} · ${res.problemCount} problems`,
-          tags: [res.track, res.level, ...(res.topics || [])],
+          subtitle: `${res.track} · ${res.level} · ${audienceLabel}`,
+          tags: [res.track, res.level, audienceLabel, ...(res.topics || [])],
           to: `/resources?q=${encodeURIComponent(res.title)}`,
         });
       });

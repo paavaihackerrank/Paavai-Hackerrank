@@ -19,9 +19,11 @@ import {
   EventRegistration,
   ROLE_META,
   buildAttendeeTicketCode,
+  getEffectiveResourceAudience,
   isOnlineAttendanceEnabled,
   isOnlineEvent,
 } from '../config/rbacAndData';
+import { mergeLearningResources } from '../config/curatedResources';
 import { isValidOptionalImageUrl, useApp } from '../context/AppContext';
 import { DRIVE_SHARING_HINT, validateDriveOrHttpsUrl } from '../lib/driveUtils';
 import { downloadCertificatePng } from '../lib/certificateCanvas';
@@ -798,7 +800,9 @@ export const ProfilePage: React.FC = () => {
         <>
           <CommunityEngagementWidget
             user={currentUser}
-            resources={resources}
+            resources={mergeLearningResources(resources).filter(
+              (r) => getEffectiveResourceAudience(r) !== 'faculty'
+            )}
             completedResourceIds={completedResourceIds}
             leaderboard={leaderboard}
             eventCheckIns={eventCheckIns}
@@ -808,7 +812,9 @@ export const ProfilePage: React.FC = () => {
 
           <ProfileBadges
             user={currentUser}
-            resources={resources}
+            resources={mergeLearningResources(resources).filter(
+              (r) => getEffectiveResourceAudience(r) !== 'faculty'
+            )}
             completedResourceIds={completedResourceIds}
             leaderboard={leaderboard}
           />

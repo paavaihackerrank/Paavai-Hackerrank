@@ -9,6 +9,7 @@ import {
   Trophy,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { mergeLearningResources } from '../config/curatedResources';
 import { MemberAvatar } from './MemberAvatar';
 
 interface SpotlightCandidate {
@@ -58,7 +59,7 @@ function getIsoWeekIndex(now = new Date()): number {
 export const MemberSpotlight: React.FC = () => {
   const { publicProfiles, leaderboard, teamMembers, resources } = useApp();
 
-  const totalDsaModules = resources.filter((r) => r.track === 'DSA').length;
+  const totalDsaModules = mergeLearningResources(resources).filter((r) => r.track === 'DSA').length;
 
   const { spotlight, totalCandidates } = useMemo(() => {
     const sortedLb = [...leaderboard].sort((a, b) => {

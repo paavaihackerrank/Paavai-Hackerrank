@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { ArrowRight, Calendar, ChevronRight, Code2, Megaphone, Trophy, Users } from 'lucide-react';
 import { CHAPTER_IMAGES } from '../config/rbacAndData';
+import { mergeLearningResources } from '../config/curatedResources';
 import { useApp } from '../context/AppContext';
 import { SafeImage } from '../components/SafeImage';
 import { MemberSpotlight } from '../components/MemberSpotlight';
@@ -39,9 +40,10 @@ export const HomePage: React.FC = () => {
     () => leaderboard.reduce((sum, entry) => sum + (Number(entry.problemsSolved) || 0), 0),
     [leaderboard]
   );
+  const allResources = useMemo(() => mergeLearningResources(resources), [resources]);
   const activeTracksCount = useMemo(
-    () => new Set(resources.map((r) => r.track)).size,
-    [resources]
+    () => new Set(allResources.map((r) => r.track)).size,
+    [allResources]
   );
 
   return (
@@ -216,7 +218,7 @@ export const HomePage: React.FC = () => {
                 {activeTracksCount} {activeTracksCount === 1 ? 'Track' : 'Tracks'}
               </p>
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
-                {resources.length} live roadmap module{resources.length === 1 ? '' : 's'} available
+                {allResources.length} student &amp; faculty module{allResources.length === 1 ? '' : 's'} available
               </p>
             </div>
           </div>

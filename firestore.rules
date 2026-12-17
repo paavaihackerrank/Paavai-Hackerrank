@@ -213,10 +213,11 @@ service cloud.firestore {
 
     function isValidLearningResource(data) {
       return data.keys().hasAll(['title', 'track', 'level', 'access', 'estimatedHours', 'problemCount', 'summary', 'url', 'topics'])
-        && data.keys().hasOnly(['title', 'track', 'level', 'access', 'estimatedHours', 'problemCount', 'summary', 'url', 'documentUrl', 'topics'])
+        && data.keys().hasOnly(['title', 'track', 'level', 'audience', 'access', 'estimatedHours', 'problemCount', 'summary', 'url', 'documentUrl', 'topics'])
         && data.title is string && data.title.size() >= 3 && data.title.size() <= 140
-        && data.track in ['DSA', 'Python', 'Java', 'SQL', 'Problem Solving']
+        && data.track in ['DSA', 'Python', 'Java', 'SQL', 'Problem Solving', 'Faculty & Teaching']
         && data.level in ['Beginner', 'Intermediate', 'Advanced']
+        && (!('audience' in data) || data.audience in ['students', 'faculty', 'both'])
         && data.access in ['basic', 'full']
         && data.estimatedHours is number && data.estimatedHours >= 1 && data.estimatedHours <= 500
         && data.problemCount is number && data.problemCount >= 1 && data.problemCount <= 2000

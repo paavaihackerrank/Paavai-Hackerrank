@@ -379,13 +379,22 @@ export interface LeaderboardEntry {
   hackerRankHandle: string;
 }
 
-export type ResourceTrack = 'DSA' | 'Python' | 'Java' | 'SQL' | 'Problem Solving';
+export type ResourceAudience = 'students' | 'faculty' | 'both';
+
+export type ResourceTrack =
+  | 'DSA'
+  | 'Python'
+  | 'Java'
+  | 'SQL'
+  | 'Problem Solving'
+  | 'Faculty & Teaching';
 
 export interface LearningResource {
   id: string;
   title: string;
   track: ResourceTrack;
   level: 'Beginner' | 'Intermediate' | 'Advanced';
+  audience?: ResourceAudience;
   access: 'basic' | 'full';
   estimatedHours: number;
   problemCount: number;
@@ -393,6 +402,22 @@ export interface LearningResource {
   url: string;
   documentUrl?: string;
   topics: string[];
+  isCurated?: boolean;
+}
+
+export function getEffectiveResourceAudience(
+  res: Pick<LearningResource, 'audience' | 'track'>
+): ResourceAudience {
+  if (res.audience === 'students' || res.audience === 'faculty' || res.audience === 'both') {
+    return res.audience;
+  }
+  return res.track === 'Faculty & Teaching' ? 'faculty' : 'students';
+}
+
+export function formatResourceAudienceLabel(audience: ResourceAudience): string {
+  if (audience === 'faculty') return 'Faculty Members';
+  if (audience === 'both') return 'Students & Faculty';
+  return 'Students';
 }
 
 export interface GalleryPhoto {

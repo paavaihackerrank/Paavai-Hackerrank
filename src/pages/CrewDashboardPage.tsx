@@ -38,9 +38,12 @@ import {
   DEPARTMENTS,
   EventMode,
   GalleryPhoto,
+  ResourceAudience,
   ResourceTrack,
   buildAttendeeTicketCode,
+  formatResourceAudienceLabel,
   getEffectiveEventMode,
+  getEffectiveResourceAudience,
   isOnlineAttendanceEnabled,
   isOnlineEvent,
 } from '../config/rbacAndData';
@@ -105,6 +108,7 @@ export const CrewDashboardPage: React.FC<{ mode?: 'lead' | 'crew' }> = ({ mode }
     deleteGalleryPhoto,
     addResource,
     deleteResource,
+    seedStarterResources,
     upsertLeaderboardEntry,
     deleteLeaderboardEntry,
     exportRegistrationsCSV,
@@ -177,6 +181,7 @@ export const CrewDashboardPage: React.FC<{ mode?: 'lead' | 'crew' }> = ({ mode }
   // Resource form state
   const [resTitle, setResTitle] = useState('');
   const [resTrack, setResTrack] = useState<ResourceTrack>('DSA');
+  const [resAudience, setResAudience] = useState<ResourceAudience>('students');
   const [resLevel, setResLevel] = useState<'Beginner' | 'Intermediate' | 'Advanced'>('Intermediate');
   const [resAccess, setResAccess] = useState<'basic' | 'full'>('full');
   const [resHours, setResHours] = useState(8);
@@ -185,6 +190,7 @@ export const CrewDashboardPage: React.FC<{ mode?: 'lead' | 'crew' }> = ({ mode }
   const [resUrl, setResUrl] = useState('https://www.hackerrank.com/domains/algorithms');
   const [resDocUrl, setResDocUrl] = useState('');
   const [resTopics, setResTopics] = useState('Graphs, Greedy, Complexity');
+  const [seedingResources, setSeedingResources] = useState(false);
 
   const evBannerValidation = useMemo(
     () => validateDriveOrHttpsUrl(evBannerUrl, { allowEmpty: false, allowRelative: true }),
@@ -506,6 +512,7 @@ export const CrewDashboardPage: React.FC<{ mode?: 'lead' | 'crew' }> = ({ mode }
       title: resTitle.trim(),
       track: resTrack,
       level: resLevel,
+      audience: resAudience,
       access: resAccess,
       estimatedHours: Number(resHours) || 6,
       problemCount: Number(resProblems) || 20,
@@ -1568,7 +1575,7 @@ export const CrewDashboardPage: React.FC<{ mode?: 'lead' | 'crew' }> = ({ mode }
             className="xl:col-span-5 card-pad rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] space-y-4 h-fit"
           >
             <h2 className="font-mono text-base font-bold text-slate-900 dark:text-white">
-              Add Roadmap Module
+              Add Student / Faculty Resource
             </h2>
             <div>
               <label className="block text-xs font-mono text-slate-500 dark:text-slate-400 mb-1">
@@ -1579,18 +1586,45 @@ export const CrewDashboardPage: React.FC<{ mode?: 'lead' | 'crew' }> = ({ mode }
                 required
                 value={resTitle}
                 onChange={(e) => setResTitle(e.target.value)}
-                placeholder="e.g., Segment Trees & Fenwick Trees"
+                placeholder="e.g., Segment Trees or Faculty Lab Rubric"
                 className="w-full h-10 px-3 rounded-lg text-sm bg-slate-50 dark:bg-[#0B0F14] border border-slate-300 dark:border-slate-700"
               />
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 grid-gutter">
+            <div className="grid grid-cols-1 md:grid-cols-2 grid-gutter">
+              <div>
+                <label className="block text-xs font-mono text-slate-500 dark:text-slate-400 mb-1">
+                  Target Audience
+                </label>
+                <select
+                  value={resAudience}
+                  onChange={(e) => {
+                    const nextAud = e.target.value as ResourceAudience;
+                    setResAudience(nextAud);
+                    if (nextAud === 'faculty') {
+                      setResAccess('basic');
+                    }
+                  }}
+                  className="w-full h-10 px-2 rounded-lg text-xs bg-slate-50 dark:bg-[#0B0F14] border border-slate-300 dark:border-slate-700"
+                >
+                  <option value="students">Students</option>
+                  <option value="faculty">Faculty Members</option>
+                  <option value="both">Students &amp; Faculty</option>
+                </select>
+              </div>
               <div>
                 <label className="block text-xs font-mono text-slate-500 dark:text-slate-400 mb-1">
                   Track
                 </label>
                 <select
                   value={resTrack}
-                  onChange={(e) => setResTrack(e.target.value as ResourceTrack)}
+                  onChange={(e) => {
+                    const nextTrack = e.target.value as ResourceTrack;
+                    setResTrack(nextTrack);
+                    if (nextTrack === 'Faculty & Teaching') {
+                      setResAudience('faculty');
+                      setResAccess('basic');
+                    }
+                  }}
                   className="w-full h-10 px-2 rounded-lg text-xs bg-slate-50 dark:bg-[#0B0F14] border border-slate-300 dark:border-slate-700"
                 >
                   <option value="DSA">DSA</option>
@@ -1598,8 +1632,11 @@ export const CrewDashboardPage: React.FC<{ mode?: 'lead' | 'crew' }> = ({ mode }
                   <option value="Java">Java</option>
                   <option value="SQL">SQL</option>
                   <option value="Problem Solving">Problem Solving</option>
+                  <option value="Faculty & Teaching">Faculty &amp; Teaching</option>
                 </select>
               </div>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 grid-gutter">
               <div>
                 <label className="block text-xs font-mono text-slate-500 dark:text-slate-400 mb-1">
                   Level
@@ -1625,7 +1662,7 @@ export const CrewDashboardPage: React.FC<{ mode?: 'lead' | 'crew' }> = ({ mode }
                   onChange={(e) => setResAccess(e.target.value as 'basic' | 'full')}
                   className="w-full h-10 px-2 rounded-lg text-xs bg-slate-50 dark:bg-[#0B0F14] border border-slate-300 dark:border-slate-700"
                 >
-                  <option value="basic">Guest + Member</option>
+                  <option value="basic">Open (Guest + Faculty + Member)</option>
                   <option value="full">Members Only</option>
                 </select>
               </div>
@@ -1645,7 +1682,7 @@ export const CrewDashboardPage: React.FC<{ mode?: 'lead' | 'crew' }> = ({ mode }
               </div>
               <div>
                 <label className="block text-xs font-mono text-slate-500 dark:text-slate-400 mb-1">
-                  Problems
+                  Problems / Guides
                 </label>
                 <input
                   type="number"
@@ -1681,7 +1718,7 @@ export const CrewDashboardPage: React.FC<{ mode?: 'lead' | 'crew' }> = ({ mode }
             </div>
             <div>
               <label className="block text-xs font-mono text-slate-500 dark:text-slate-400 mb-1">
-                Practice Link
+                Resource / Practice Link
               </label>
               <input
                 type="url"
@@ -1719,39 +1756,66 @@ export const CrewDashboardPage: React.FC<{ mode?: 'lead' | 'crew' }> = ({ mode }
             </div>
             <button
               type="submit"
-              className="w-full py-2.5 rounded-lg text-xs font-semibold bg-[#00EA64] text-[#0B0F14] hover:bg-[#00d35a]"
+              className="interactive-transition w-full py-2.5 rounded-lg text-xs font-semibold bg-[#00EA64] text-[#0B0F14] hover:bg-[#00d35a]"
             >
               Add Resource
             </button>
           </form>
 
-          <div className="xl:col-span-7 divide-y divide-slate-200 dark:divide-slate-800 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] h-fit">
-            {resources.length === 0 ? (
-              <p className="card-pad text-xs text-slate-500 dark:text-slate-400">
-                No roadmap modules published yet.
-              </p>
-            ) : (
-              resources.map((r) => (
-                <div key={r.id} className="p-4 flex items-center justify-between gap-4">
-                  <div className="min-w-0">
-                    <p className="font-mono text-sm font-semibold text-slate-900 dark:text-white truncate">
-                      {r.title}
-                    </p>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
-                      {r.track} · {r.level} · {r.access === 'basic' ? 'Public Basic' : 'Members Only'}
-                    </p>
+          <div className="xl:col-span-7 space-y-3 h-fit">
+            <div className="card-pad rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <p className="font-mono text-xs font-semibold text-slate-900 dark:text-white">
+                  Published Firestore Resources ({resources.length})
+                </p>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  Starter Student &amp; Faculty reference guides are active on /resources. Sync the pack to Firestore to customize or manage them directly.
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={seedingResources}
+                onClick={async () => {
+                  setSeedingResources(true);
+                  await seedStarterResources();
+                  setSeedingResources(false);
+                }}
+                className="interactive-transition px-3.5 py-2 rounded-lg text-xs font-mono font-semibold border border-[#00EA64]/60 bg-[#00EA64]/10 text-[#009942] dark:text-[#00EA64] hover:bg-[#00EA64]/20 disabled:opacity-60 whitespace-nowrap shrink-0 self-start sm:self-auto inline-flex items-center gap-1.5"
+              >
+                {seedingResources && <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />}
+                <span>Publish Starter Pack</span>
+              </button>
+            </div>
+
+            <div className="divide-y divide-slate-200 dark:divide-slate-800 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121821]">
+              {resources.length === 0 ? (
+                <p className="card-pad text-xs text-slate-500 dark:text-slate-400">
+                  No custom modules stored in Firestore yet. Curated student and faculty resources remain visible on the Resources page.
+                </p>
+              ) : (
+                resources.map((r) => (
+                  <div key={r.id} className="p-4 flex items-center justify-between gap-4">
+                    <div className="min-w-0">
+                      <p className="font-mono text-sm font-semibold text-slate-900 dark:text-white truncate">
+                        {r.title}
+                      </p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
+                        {r.track} · {r.level} · {formatResourceAudienceLabel(getEffectiveResourceAudience(r))} ·{' '}
+                        {r.access === 'basic' ? 'Open Access' : 'Members Only'}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => deleteResource(r.id)}
+                      aria-label={`Remove ${r.title}`}
+                      className="interactive-transition p-2 rounded-md border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-red-500 shrink-0"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => deleteResource(r.id)}
-                    aria-label={`Remove ${r.title}`}
-                    className="p-2 rounded-md border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-red-500 shrink-0"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              ))
-            )}
+                ))
+              )}
+            </div>
           </div>
         </div>
       )}
